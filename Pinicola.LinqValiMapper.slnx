@@ -12,13 +12,14 @@
     <Project Path="src/Pinicola.LinqValiMapper.DependencyInjection/Pinicola.LinqValiMapper.DependencyInjection.csproj" />
   </Folder>
   <Folder Name="/2-samples/">
-    <Project Path="samples/Pinicola.LinqValiMapper.Samples/Pinicola.LinqValiMapper.Samples.csproj" />
+    <Project Path="samples/Pinicola.LinqValiMapper.Samples.Api/Pinicola.LinqValiMapper.Samples.Api.csproj" />
   </Folder>
   <Folder Name="/3-tests/">
     <Project Path="tests/Pinicola.LinqValiMapper.AspNetCore.Tests/Pinicola.LinqValiMapper.AspNetCore.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Benchmarks/Pinicola.LinqValiMapper.Benchmarks.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/Pinicola.LinqValiMapper.DependencyInjection.Tests.csproj" />
-    <Project Path="tests/Pinicola.LinqValiMapper.Samples.Tests/Pinicola.LinqValiMapper.Samples.Tests.csproj" />
+    <Project Path="tests/Pinicola.LinqValiMapper.Samples.Api.Tests/Pinicola.LinqValiMapper.Samples.Api.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Tests/Pinicola.LinqValiMapper.Tests.csproj" />
+    <Project Path="tests/Pinicola.LinqValiMapper.TestUtils/Pinicola.LinqValiMapper.TestUtils.csproj" />
   </Folder>
 </Solution>

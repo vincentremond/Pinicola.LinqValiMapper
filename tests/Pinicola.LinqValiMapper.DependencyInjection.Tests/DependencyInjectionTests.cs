@@ -1,49 +1,99 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using Pinicola.LinqValiMapper.Samples.Basic;
-using Pinicola.LinqValiMapper.Samples.Basic.Domain;
-using Pinicola.LinqValiMapper.Samples.Basic.Dto;
-using Pinicola.LinqValiMapper.Samples.Basic.Services;
-using Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
+using Pinicola.LinqValiMapper.Extensions;
+using Pinicola.LinqValiMapper.Model;
+using Pinicola.LinqValiMapper.TestUtils.AwesomeExtensions;
 
 namespace Pinicola.LinqValiMapper.DependencyInjection.Tests;
 
 [TestFixture]
 public class DependencyInjectionTests
 {
+    public enum RegionCode
+    {
+        Eu,
+        Us,
+    }
+
+    public record TaxId(string Value);
+
+    public class RegisterMerchantDto
+    {
+        public string Name { get; set; } = null!;
+        public string Region { get; set; } = null!;
+        public string TaxId { get; set; } = null!;
+    }
+
+    public record RegisterMerchant(string Name, RegionCode Region, TaxId TaxId);
+
+    public interface IRegionGate
+    {
+        bool IsAllowed(RegionCode region);
+    }
+
+    public sealed class AllowAllRegionsGate : IRegionGate
+    {
+        public bool IsAllowed(RegionCode region) => true;
+    }
+
+    public sealed class EuTaxIdStrategy : IValiMapperStrategy<RegionCode, string, TaxId>
+    {
+        public bool CanHandle(RegionCode discriminator) => discriminator == RegionCode.Eu;
+
+        public ValueTask<ValiMapResult<TaxId>> ValiMap(string source, CancellationToken cancellationToken) =>
+            from value in source.NotEmpty().MustStartWith("EU-")
+            select new TaxId(value);
+    }
+
+    public sealed class UsTaxIdStrategy : IValiMapperStrategy<RegionCode, string, TaxId>
+    {
+        public bool CanHandle(RegionCode discriminator) => discriminator == RegionCode.Us;
+
+        public ValueTask<ValiMapResult<TaxId>> ValiMap(string source, CancellationToken cancellationToken) =>
+            from value in source.NotEmpty().MustStartWith("US-")
+            select new TaxId(value);
+    }
+
+    public sealed class RegisterMerchantValiMapper(
+        IRegionGate regionGate,
+        IValiMapperStrategyResolver<RegionCode, string, TaxId> taxIdResolver
+    ) : IValiMapper<RegisterMerchantDto, RegisterMerchant>
+    {
+        public ValueTask<ValiMapResult<RegisterMerchant>> ValiMap(
+            RegisterMerchantDto dto,
+            CancellationToken cancellationToken
+        ) =>
+            from name in dto.Name.NotEmpty()
+            from region in dto.Region.ToEnum<RegionCode>().Must(regionGate.IsAllowed)
+            from taxId in dto.TaxId.ValiMap(taxIdResolver, region, cancellationToken)
+            select new RegisterMerchant(name, region, taxId);
+    }
+
     [Test]
     public async Task AddValiMappersFromAssemblyContaining_RegistersMappersStrategiesAndResolver()
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddSingleton<ICountryService>(new FakeCountryService("France", "Krakozhia"));
-        services.AddValiMappersFromAssemblyContaining<CreateCustomerValiMapper>();
+        services.AddSingleton<IRegionGate, AllowAllRegionsGate>();
+        services.AddValiMappersFromAssemblyContaining<RegisterMerchantValiMapper>();
 
         await using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
 
-        var mapper = scope.ServiceProvider.GetRequiredService<IValiMapper<CreateCustomerDto, CreateCustomer>>();
-        var dto = new CreateCustomerDto
+        var mapper = scope.ServiceProvider.GetRequiredService<IValiMapper<RegisterMerchantDto, RegisterMerchant>>();
+        var dto = new RegisterMerchantDto
         {
-            FirstName = "John",
-            LastName = "Doe",
-            Age = 30,
-            Address = new CustomerAddressDto
-            {
-                Street = "10 Rue de Rivoli",
-                City = "Paris",
-                Country = "France",
-                ZipCode = "75001",
-            },
+            Name = "Acme Corp",
+            Region = "Eu",
+            TaxId = "EU-12345",
         };
 
         // Act
         var actual = await mapper.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeValid(out var customer);
-        customer.Address.Country.Should().Be(CountryCode.France);
-        customer.Address.ZipCode.Should().Be(new ZipCode("75001"));
+        actual.Should().BeValid(out var merchant);
+        merchant.Should().Be(new RegisterMerchant("Acme Corp", RegionCode.Eu, new TaxId("EU-12345")));
     }
 
     [Test]
@@ -51,38 +101,31 @@ public class DependencyInjectionTests
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddSingleton<ICountryService>(new FakeCountryService("France", "Krakozhia"));
-        services.AddValiMappersFromAssemblyContaining<CreateCustomerValiMapper>();
+        services.AddSingleton<IRegionGate, AllowAllRegionsGate>();
+        services.AddValiMappersFromAssemblyContaining<RegisterMerchantValiMapper>();
 
         await using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
         var dispatcher = scope.ServiceProvider.GetRequiredService<IValiMapperDispatcher>();
 
-        var dto = new CreateCustomerDto
+        var dto = new RegisterMerchantDto
         {
-            FirstName = "Jane",
-            LastName = "Doe",
-            Age = 28,
-            Address = new CustomerAddressDto
-            {
-                Street = "1 Main St",
-                City = "Capital",
-                Country = "Krakozhia",
-                ZipCode = "KR-9876",
-            },
+            Name = "Globex",
+            Region = "Us",
+            TaxId = "US-99999",
         };
 
         // Act
-        var customerResult = await dispatcher.ValiMap<CreateCustomerDto, CreateCustomer>(dto, CancellationToken.None);
-        var zipResult = await dispatcher.ValiMap<CountryCode, string, ZipCode>(CountryCode.France, "75008", CancellationToken.None);
-        var nullResult = await dispatcher.ValiMap<CreateCustomerDto, CreateCustomer>(null!, CancellationToken.None);
+        var merchantResult = await dispatcher.ValiMap<RegisterMerchantDto, RegisterMerchant>(dto, CancellationToken.None);
+        var taxIdResult = await dispatcher.ValiMap<RegionCode, string, TaxId>(RegionCode.Eu, "EU-777", CancellationToken.None);
+        var nullResult = await dispatcher.ValiMap<RegisterMerchantDto, RegisterMerchant>(null!, CancellationToken.None);
 
         // Assert
-        customerResult.Should().BeValid(out var customer);
-        customer.FirstName.Should().Be("Jane");
+        merchantResult.Should().BeValid(out var merchant);
+        merchant.Name.Should().Be("Globex");
 
-        zipResult.Should().BeValid(out var zip);
-        zip.Should().Be(new ZipCode("75008"));
+        taxIdResult.Should().BeValid(out var taxId);
+        taxId.Should().Be(new TaxId("EU-777"));
 
         nullResult.Should().BeFailed(out var failed);
         failed.Errors.Should().HaveCount(1);

@@ -165,6 +165,15 @@ app.MapPost("/customers", (
 
 ### MVC Controllers
 
+Disable MVC's implicit `[Required]` DataAnnotations on non-nullable DTO properties so `LinqValiMapper` handles nullability and accumulates all validation errors:
+
+```csharp
+builder.Services.AddControllers(options =>
+{
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
+```
+
 ```csharp
 [HttpPost]
 public async Task<IActionResult> Create(CreateCustomerDto dto, CancellationToken ct)

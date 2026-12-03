@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Pinicola.LinqValiMapper.TestUtils\Pinicola.LinqValiMapper.TestUtils.csproj" />
     <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper\Pinicola.LinqValiMapper.csproj" />
   </ItemGroup>
 

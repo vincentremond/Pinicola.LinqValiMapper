@@ -8,18 +8,45 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Pinicola.LinqValiMapper.DependencyInjection;
+using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Samples.Basic;
-using Pinicola.LinqValiMapper.Samples.Basic.Domain;
-using Pinicola.LinqValiMapper.Samples.Basic.Dto;
-using Pinicola.LinqValiMapper.Samples.Basic.Services;
 
 namespace Pinicola.LinqValiMapper.AspNetCore.Tests;
 
 [TestFixture]
 public class ValiMapperHttpResultsExtensionsTests
 {
+    public sealed class ShippingAddressDto
+    {
+        public string ZipCode { get; set; } = null!;
+    }
+
+    public sealed class CreateShipmentDto
+    {
+        public string Recipient { get; set; } = null!;
+        public int WeightGrams { get; set; }
+        public ShippingAddressDto Address { get; set; } = null!;
+    }
+
+    public sealed record ShippingAddress(string ZipCode);
+
+    public sealed record CreateShipment(string Recipient, int WeightGrams, ShippingAddress Address);
+
+    private sealed class CreateShipmentValiMapper : IValiMapper<CreateShipmentDto, CreateShipment>
+    {
+        public ValueTask<ValiMapResult<CreateShipment>> ValiMap(
+            CreateShipmentDto dto,
+            CancellationToken cancellationToken
+        ) =>
+            from recipient in dto.Recipient.NotEmpty()
+            from weight in dto.WeightGrams.Positive()
+            from address in dto.Address.ValiMap(a =>
+                from zipCode in a.ZipCode.NotEmpty().HasLength(5)
+                select new ShippingAddress(zipCode)
+            )
+            select new CreateShipment(recipient, weight, address);
+    }
+
     [Test]
     public void FailedToValidationProblem_ReturnsRfcProblemDetailsWithGroupedErrors()
     {
@@ -78,20 +105,19 @@ public class ValiMapperHttpResultsExtensionsTests
         // Arrange
         var builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
-        builder.Services.AddSingleton<ICountryService>(new FakeCountryService("France", "Krakozhia"));
-        builder.Services.AddValiMappersFromAssemblyContaining<CreateCustomerValiMapper>();
+        builder.Services.AddScoped<IValiMapper<CreateShipmentDto, CreateShipment>, CreateShipmentValiMapper>();
 
         await using var app = builder.Build();
         app.Urls.Add("http://127.0.0.1:0");
         app.MapPost(
-            "/customers",
+            "/shipments",
             (
-                CreateCustomerDto dto,
-                IValiMapper<CreateCustomerDto, CreateCustomer> mapper,
+                CreateShipmentDto dto,
+                IValiMapper<CreateShipmentDto, CreateShipment> mapper,
                 CancellationToken ct
             ) =>
-                mapper.ValiMap(dto, ct).ToResult(customer =>
-                    TypedResults.Created($"/customers/{customer.LastName}", customer)
+                mapper.ValiMap(dto, ct).ToResult(shipment =>
+                    TypedResults.Created($"/shipments/{shipment.Recipient}", shipment)
                 )
         );
 
@@ -103,38 +129,24 @@ public class ValiMapperHttpResultsExtensionsTests
 
         // Act 1: Valid request
         using var validResponse = await client.PostAsJsonAsync(
-            "/customers",
-            new CreateCustomerDto
+            "/shipments",
+            new CreateShipmentDto
             {
-                FirstName = "Jean",
-                LastName = "Dupont",
-                Age = 40,
-                Address = new CustomerAddressDto
-                {
-                    Street = "1 Avenue des Champs-Elysees",
-                    City = "Paris",
-                    ZipCode = "75008",
-                    Country = "France",
-                },
+                Recipient = "Jean",
+                WeightGrams = 500,
+                Address = new ShippingAddressDto { ZipCode = "75008" },
             }
         );
         var validBody = await validResponse.Content.ReadAsStringAsync();
 
         // Act 2: Invalid request
         using var invalidResponse = await client.PostAsJsonAsync(
-            "/customers",
-            new CreateCustomerDto
+            "/shipments",
+            new CreateShipmentDto
             {
-                FirstName = "",
-                LastName = "Dupont",
-                Age = -3,
-                Address = new CustomerAddressDto
-                {
-                    Street = "1 Avenue des Champs-Elysees",
-                    City = "Paris",
-                    ZipCode = "bad",
-                    Country = "France",
-                },
+                Recipient = "",
+                WeightGrams = -3,
+                Address = new ShippingAddressDto { ZipCode = "bad" },
             }
         );
         var invalidBody = await invalidResponse.Content.ReadAsStringAsync();
@@ -143,13 +155,13 @@ public class ValiMapperHttpResultsExtensionsTests
 
         // Assert
         validResponse.StatusCode.Should().Be(HttpStatusCode.Created, validBody);
-        validBody.Should().Contain("\"firstName\":\"Jean\"");
+        validBody.Should().Contain("\"recipient\":\"Jean\"");
 
         invalidResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         using var doc = JsonDocument.Parse(invalidBody);
         var errors = doc.RootElement.GetProperty("errors");
-        errors.TryGetProperty("FirstName", out _).Should().BeTrue();
-        errors.TryGetProperty("Age", out _).Should().BeTrue();
+        errors.TryGetProperty("Recipient", out _).Should().BeTrue();
+        errors.TryGetProperty("WeightGrams", out _).Should().BeTrue();
         errors.TryGetProperty("Address.ZipCode", out _).Should().BeTrue();
     }
 }

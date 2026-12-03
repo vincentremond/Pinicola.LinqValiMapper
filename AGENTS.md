@@ -47,11 +47,12 @@ When making changes, **keep changes minimal**, ask clarifying questions whenever
 - `src/Pinicola.LinqValiMapper/` — Core dependency-free library (`IValiMapper`, strategy/dispatcher/polymorphic mappers, `Model/`, `Extensions/`).
 - `src/Pinicola.LinqValiMapper.AspNetCore/` — Manual ASP.NET Core validation helpers for Minimal APIs (`ToValidationProblem`, `ToResult`) and MVC `ModelStateDictionary` (`AddToModelState`, `TryGetMapped`).
 - `src/Pinicola.LinqValiMapper.DependencyInjection/` — `IServiceCollection` assembly-scanning extensions (`AddValiMappersFromAssemblyContaining<T>()`).
-- `samples/Pinicola.LinqValiMapper.Samples/` — Reference sample domain, DTOs, services, and mappers (`Pinicola.LinqValiMapper.Samples.Basic`, `Pinicola.LinqValiMapper.Samples.Collections`).
-- `tests/Pinicola.LinqValiMapper.Tests/` — NUnit + `AwesomeAssertions` unit test suite for core library features (`Extensions/`, and custom `ValiMapResultAssertions` in `AwesomeExtensions/`).
-- `tests/Pinicola.LinqValiMapper.AspNetCore.Tests/` — Unit and pipeline tests for `Pinicola.LinqValiMapper.AspNetCore`.
-- `tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/` — Unit tests for `Pinicola.LinqValiMapper.DependencyInjection`.
-- `tests/Pinicola.LinqValiMapper.Samples.Tests/` — End-to-end tests exercising `Pinicola.LinqValiMapper.Samples`.
+- `samples/Pinicola.LinqValiMapper.Samples.Api/` — Reference ASP.NET Core Web API sample (`Domain/`, `Dto/`, `Services/`, `ValiMappers/`, `CustomersController`, and `OrdersController`).
+- `tests/Pinicola.LinqValiMapper.TestUtils/` — Shared `AwesomeAssertions` helpers (`ValiMapResultAssertions` in `Pinicola.LinqValiMapper.TestUtils.AwesomeExtensions`).
+- `tests/Pinicola.LinqValiMapper.Tests/` — Self-contained NUnit + `AwesomeAssertions` unit test suite for core library features (`Extensions/`).
+- `tests/Pinicola.LinqValiMapper.AspNetCore.Tests/` — Self-contained unit and pipeline tests for `Pinicola.LinqValiMapper.AspNetCore`.
+- `tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/` — Self-contained unit tests for `Pinicola.LinqValiMapper.DependencyInjection`.
+- `tests/Pinicola.LinqValiMapper.Samples.Api.Tests/` — End-to-end mapper and `Microsoft.AspNetCore.Mvc.Testing` (`WebApplicationFactory<Program>`) integration tests for `Pinicola.LinqValiMapper.Samples.Api`.
 - `tests/Pinicola.LinqValiMapper.Benchmarks/` — BenchmarkDotNet suite comparing `CompilerAsync` (`/p:UseRuntimeAsync=false`) vs `RuntimeAsync` (`/p:UseRuntimeAsync=true`) with `MemoryDiagnoser`.
 
 ---
@@ -73,4 +74,5 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 
 - Framework: **NUnit 4** (`[TestFixture]`, `[Test]`, `[TestCase(...)]`) + **AwesomeAssertions**.
 - Naming: `<Scenario>_<ExpectedOutcome>` (e.g. `NullAddress_ReturnsFailed`, `ValidCustomer_ReturnsMappedCustomer`).
-- Result assertions: use `actual.Should().BeValid(out var result)` and `actual.Should().BeFailed(out var failed)` from `Pinicola.LinqValiMapper.Tests.AwesomeExtensions`, asserting both `PropertyPath` and `ErrorMessage` on `failed.Errors`.
+- Isolation: Each unit test project (`Tests`, `AspNetCore.Tests`, `DependencyInjection.Tests`, `Benchmarks`) defines its own local test DTOs/domain models/mappers and must **not** reference sample projects.
+- Result assertions: use `actual.Should().BeValid(out var result)` and `actual.Should().BeFailed(out var failed)` from `Pinicola.LinqValiMapper.TestUtils.AwesomeExtensions`, asserting both `PropertyPath` and `ErrorMessage` on `failed.Errors`.

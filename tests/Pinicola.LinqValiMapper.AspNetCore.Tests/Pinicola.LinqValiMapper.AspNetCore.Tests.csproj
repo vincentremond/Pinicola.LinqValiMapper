@@ -22,9 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\samples\Pinicola.LinqValiMapper.Samples\Pinicola.LinqValiMapper.Samples.csproj" />
     <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper.AspNetCore\Pinicola.LinqValiMapper.AspNetCore.csproj" />
-    <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper.DependencyInjection\Pinicola.LinqValiMapper.DependencyInjection.csproj" />
     <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper\Pinicola.LinqValiMapper.csproj" />
   </ItemGroup>
 

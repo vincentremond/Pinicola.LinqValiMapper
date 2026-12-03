@@ -1,30 +1,53 @@
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Extensions.DependencyInjection;
-using Pinicola.LinqValiMapper.DependencyInjection;
+using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Samples.Basic;
-using Pinicola.LinqValiMapper.Samples.Basic.Domain;
-using Pinicola.LinqValiMapper.Samples.Basic.Dto;
-using Pinicola.LinqValiMapper.Samples.Basic.Services;
 
 namespace Pinicola.LinqValiMapper.AspNetCore.Tests;
 
 [TestFixture]
 public class ValiMapperModelStateExtensionsTests
 {
-    private sealed class CustomersController(IValiMapper<CreateCustomerDto, CreateCustomer> mapper) : ControllerBase
+    private sealed class AddressDto
     {
-        public async Task<IActionResult> Create(CreateCustomerDto dto, CancellationToken cancellationToken)
+        public string ZipCode { get; set; } = null!;
+    }
+
+    private sealed class CreateUserDto
+    {
+        public string FirstName { get; set; } = null!;
+        public int Age { get; set; }
+        public AddressDto Address { get; set; } = null!;
+    }
+
+    private sealed record UserAddress(string ZipCode);
+
+    private sealed record CreateUser(string FirstName, int Age, UserAddress Address);
+
+    private sealed class CreateUserValiMapper : IValiMapper<CreateUserDto, CreateUser>
+    {
+        public ValueTask<ValiMapResult<CreateUser>> ValiMap(CreateUserDto dto, CancellationToken cancellationToken) =>
+            from firstName in dto.FirstName.NotEmpty()
+            from age in dto.Age.Positive()
+            from address in dto.Address.ValiMap(a =>
+                from zipCode in a.ZipCode.NotEmpty().HasLength(5)
+                select new UserAddress(zipCode)
+            )
+            select new CreateUser(firstName, age, address);
+    }
+
+    private sealed class UsersController(IValiMapper<CreateUserDto, CreateUser> mapper) : ControllerBase
+    {
+        public async Task<IActionResult> Create(CreateUserDto dto, CancellationToken cancellationToken)
         {
             var result = await mapper.ValiMap(dto, cancellationToken);
-            if (!result.TryGetMapped(out var customer, ModelState))
+            if (!result.TryGetMapped(out var user, ModelState))
             {
                 return ValidationProblem(ModelState);
             }
 
-            return Ok(customer);
+            return Ok(user);
         }
     }
 
@@ -36,7 +59,7 @@ public class ValiMapperModelStateExtensionsTests
         [
             new ValidationError("FirstName", "Value cannot be empty."),
             new ValidationError("FirstName", "Minimum length is 2."),
-            new ValidationError("Address.ZipCode", "Invalid French zip code."),
+            new ValidationError("Address.ZipCode", "Invalid zip code."),
         ]);
         var modelState = new ModelStateDictionary();
 
@@ -49,7 +72,7 @@ public class ValiMapperModelStateExtensionsTests
         modelState["FirstName"]!.Errors.Select(e => e.ErrorMessage)
             .Should().Equal("Value cannot be empty.", "Minimum length is 2.");
         modelState["Address.ZipCode"]!.Errors.Select(e => e.ErrorMessage)
-            .Should().Equal("Invalid French zip code.");
+            .Should().Equal("Invalid zip code.");
     }
 
     [Test]
@@ -58,20 +81,20 @@ public class ValiMapperModelStateExtensionsTests
         // Arrange
         var failed = new Failed(
         [
-            new ValidationError("", "Customer payload is invalid."),
-            new ValidationError("Address.ZipCode", "Invalid French zip code."),
+            new ValidationError("", "User payload is invalid."),
+            new ValidationError("Address.ZipCode", "Invalid zip code."),
         ]);
         var modelState = new ModelStateDictionary();
 
         // Act
-        failed.AddToModelState(modelState, prefix: "Customer");
+        failed.AddToModelState(modelState, prefix: "User");
 
         // Assert
         modelState.IsValid.Should().BeFalse();
-        modelState["Customer"]!.Errors.Select(e => e.ErrorMessage)
-            .Should().Equal("Customer payload is invalid.");
-        modelState["Customer.Address.ZipCode"]!.Errors.Select(e => e.ErrorMessage)
-            .Should().Equal("Invalid French zip code.");
+        modelState["User"]!.Errors.Select(e => e.ErrorMessage)
+            .Should().Equal("User payload is invalid.");
+        modelState["User.Address.ZipCode"]!.Errors.Select(e => e.ErrorMessage)
+            .Should().Equal("Invalid zip code.");
     }
 
     [Test]
@@ -93,20 +116,12 @@ public class ValiMapperModelStateExtensionsTests
     public async Task ControllerManualValidation_WhenValid_ReturnsOkWithMappedDomainModel()
     {
         // Arrange
-        var mapper = CreateSampleCustomerMapper();
-        var controller = new CustomersController(mapper);
-        var dto = new CreateCustomerDto
+        var controller = new UsersController(new CreateUserValiMapper());
+        var dto = new CreateUserDto
         {
             FirstName = "Jane",
-            LastName = "Doe",
             Age = 32,
-            Address = new CustomerAddressDto
-            {
-                Street = "10 Rue de Rivoli",
-                City = "Paris",
-                ZipCode = "75001",
-                Country = "France",
-            },
+            Address = new AddressDto { ZipCode = "75001" },
         };
 
         // Act
@@ -115,29 +130,20 @@ public class ValiMapperModelStateExtensionsTests
         // Assert
         controller.ModelState.IsValid.Should().BeTrue();
         var ok = actionResult.Should().BeOfType<OkObjectResult>().Subject;
-        var customer = ok.Value.Should().BeOfType<CreateCustomer>().Subject;
-        customer.FirstName.Should().Be("Jane");
-        customer.Address.ZipCode.Value.Should().Be("75001");
+        var user = ok.Value.Should().BeOfType<CreateUser>().Subject;
+        user.Should().Be(new CreateUser("Jane", 32, new UserAddress("75001")));
     }
 
     [Test]
     public async Task ControllerManualValidation_WhenInvalid_PopulatesModelStateAndReturnsValidationProblem()
     {
         // Arrange
-        var mapper = CreateSampleCustomerMapper();
-        var controller = new CustomersController(mapper);
-        var dto = new CreateCustomerDto
+        var controller = new UsersController(new CreateUserValiMapper());
+        var dto = new CreateUserDto
         {
             FirstName = "",
-            LastName = "Doe",
             Age = 0,
-            Address = new CustomerAddressDto
-            {
-                Street = "10 Rue de Rivoli",
-                City = "Paris",
-                ZipCode = "ABC",
-                Country = "France",
-            },
+            Address = new AddressDto { ZipCode = "ABC" },
         };
 
         // Act
@@ -150,13 +156,5 @@ public class ValiMapperModelStateExtensionsTests
         details.Errors.Should().ContainKey("FirstName");
         details.Errors.Should().ContainKey("Age");
         details.Errors.Should().ContainKey("Address.ZipCode");
-    }
-
-    private static IValiMapper<CreateCustomerDto, CreateCustomer> CreateSampleCustomerMapper()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<ICountryService>(new FakeCountryService("France", "Krakozhia"));
-        services.AddValiMappersFromAssemblyContaining<CreateCustomerValiMapper>();
-        return services.BuildServiceProvider().GetRequiredService<IValiMapper<CreateCustomerDto, CreateCustomer>>();
     }
 }

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
+using Pinicola.LinqValiMapper.TestUtils.AwesomeExtensions;
 
 namespace Pinicola.LinqValiMapper.Tests.Extensions;
 
