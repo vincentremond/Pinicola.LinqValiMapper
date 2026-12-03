@@ -203,7 +203,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 - [x] **LINQ `where` clause support (`Where` extension)**: Cross-property validation directly in LINQ queries (`where startDate <= endDate`).
 
 ### 4. Dependency Injection, Dispatcher & Polymorphism
-- [ ] **DI assembly scanning (`Pinicola.LinqValiMapper.DependencyInjection` or built-in)**: `services.AddValiMappersFromAssemblyContaining<T>()` to register all `IValiMapper<,>`, `IValiMapperStrategy<,,>`, and open-generic `IValiMapperStrategyResolver<,,>`.
+- [x] **DI assembly scanning (`Pinicola.LinqValiMapper.DependencyInjection` or built-in)**: `services.AddValiMappersFromAssemblyContaining<T>()` to register all `IValiMapper<,>`, `IValiMapperStrategy<,,>`, and open-generic `IValiMapperStrategyResolver<,,>`.
 - [ ] **`IValiMapperDispatcher` facade**: Optional central entrypoint (`dispatcher.ValiMap<TIn, TOut>(dto, ct)`) backed by `IServiceProvider`.
 - [ ] **Polymorphic subtype mapping**: Runtime type dispatch for abstract/derived DTO hierarchies (`PaymentDto` -> `CardPaymentDto` / `SepaPaymentDto`).
 
