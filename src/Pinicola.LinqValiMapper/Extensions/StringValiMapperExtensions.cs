@@ -1,4 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using Pinicola.LinqValiMapper.Model;
 
 namespace Pinicola.LinqValiMapper.Extensions;
@@ -37,6 +39,21 @@ public static class StringValiMapperExtensions
             [CallerArgumentExpression(nameof(value))] string expression = ""
         ) =>
             await value.NotNull(expression).Length(minLength, maxLength);
+
+        public async ValueTask<ValiMapResult<string>> Matches(
+            Regex regex,
+            string? errorMessage = null,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Matches(regex, errorMessage);
+
+        public async ValueTask<ValiMapResult<string>> Matches(
+            [StringSyntax(StringSyntaxAttribute.Regex)] string pattern,
+            RegexOptions options = RegexOptions.None,
+            string? errorMessage = null,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Matches(pattern, options, errorMessage);
 
         public async ValueTask<ValiMapResult<string>> Trimmed([CallerArgumentExpression(nameof(value))] string expression = "") =>
             await value.NotNull(expression).Trim();
@@ -82,6 +99,16 @@ public static class StringValiMapperExtensions
 
         public async ValueTask<ValiMapResult<string>> HasLength(int minLength, int maxLength) =>
             await value.Length(minLength, maxLength);
+
+        public async ValueTask<ValiMapResult<string>> Matches(Regex regex, string? errorMessage = null) =>
+            await value.Must(regex.IsMatch, errorMessage ?? $"Value must match pattern '{regex}'.");
+
+        public async ValueTask<ValiMapResult<string>> Matches(
+            [StringSyntax(StringSyntaxAttribute.Regex)] string pattern,
+            RegexOptions options = RegexOptions.None,
+            string? errorMessage = null
+        ) =>
+            await value.Must(s => Regex.IsMatch(s, pattern, options), errorMessage ?? $"Value must match pattern '{pattern}'.");
 
         public async ValueTask<ValiMapResult<string>> Trim() =>
             await value.Select(static s => s.Trim());

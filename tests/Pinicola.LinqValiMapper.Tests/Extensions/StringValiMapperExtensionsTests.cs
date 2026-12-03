@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
@@ -232,6 +233,38 @@ public class StringValiMapperExtensionsTests
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().Equal(
             new ValidationError("FirstName", "Value length must be between 2 and 5 characters.")
+        );
+    }
+
+    [Test]
+    public async Task MatchesRegexAndPattern_ValidatesCorrectly()
+    {
+        // Arrange
+        var alphaRegex = new Regex("^[A-Za-z]+$");
+        var dtoValid = new ProfileDto { FirstName = "Alice", LastName = "smith" };
+        var dtoInvalid = new ProfileDto { FirstName = "Alice123", LastName = "123" };
+
+        // Act
+        var validResult = await (
+            from firstName in dtoValid.FirstName.Matches(alphaRegex)
+            from lastName in dtoValid.LastName.Matches("^[a-z]+$", RegexOptions.IgnoreCase)
+            select new Profile(firstName, lastName, null)
+        );
+
+        var invalidResult = await (
+            from firstName in dtoInvalid.FirstName.Matches(alphaRegex)
+            from lastName in dtoInvalid.LastName.Matches("^[a-z]+$")
+            select new Profile(firstName, lastName, null)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out var mapped);
+        mapped.Should().Be(new Profile("Alice", "smith", null));
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("FirstName", "Value must match pattern '^[A-Za-z]+$'."),
+            new ValidationError("LastName", "Value must match pattern '^[a-z]+$'.")
         );
     }
 }

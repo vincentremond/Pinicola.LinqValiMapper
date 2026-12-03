@@ -180,7 +180,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 - [ ] **Strings**:
   - [x] `NotWhiteSpace()`
   - [x] `Length(min, max)`, `Length(exact)` (and `HasLength(...)` directly on `string`), `MinLength(min)`, `MaxLength(max)`
-  - [ ] `Matches(Regex)` and `Matches([StringSyntax(StringSyntaxAttribute.Regex)] string pattern)`
+  - [x] `Matches(Regex)` and `Matches([StringSyntax(StringSyntaxAttribute.Regex)] string pattern)`
   - [ ] `EmailAddress()`, `StartsWith(...)`, `EndsWith(...)`, `Contains(...)`
 - [ ] **Numbers & Comparables (`INumber<T>` / `IComparable<T>`)**:
   - [ ] Generalize `Positive()` across `INumber<T>` (`int`, `long`, `decimal`, `double`, etc.) and add `NonNegative()` (`>= 0`)
