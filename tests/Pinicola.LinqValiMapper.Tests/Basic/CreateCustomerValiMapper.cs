@@ -16,12 +16,12 @@ public class CreateCustomerValiMapper(ICountryService countryService) : IValiMap
         from address in dto.Address.ValiMap(address =>
             from street in address.Street.NotEmpty()
             from city in address.City.NotEmpty()
-            from country in address.Country.NotEmpty().Must(countryService.IsValidCountryAsync, cancellationToken)
+            from countryCode in address.Country.NotEmpty().Must(countryService.IsValidCountryAsync, cancellationToken).ToEnum<CountryCode>()
             select new CustomerAddress
             {
                 Street = street,
                 City = city,
-                Country = country,
+                CountryCode = countryCode,
             }
         )
         select new CreateCustomer

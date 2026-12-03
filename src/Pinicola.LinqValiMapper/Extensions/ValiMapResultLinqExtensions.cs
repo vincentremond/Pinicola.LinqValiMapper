@@ -67,7 +67,7 @@ public static class ValiMapResultLinqExtensions
         public async ValueTask<ValiMapResult<TResult>> Select<TResult>(Func<TSource, TResult> selector) =>
             await sourceTask switch
             {
-                Mapped<TSource> mapped => new Mapped<TResult>(selector(mapped.Value)),
+                Mapped<TSource> mapped => new Mapped<TResult>(selector(mapped.Value), mapped.PropertyPath),
                 Failed failed => failed,
             };
 

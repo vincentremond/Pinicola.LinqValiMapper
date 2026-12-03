@@ -46,7 +46,7 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
-                Country = "Krakozhia",
+                CountryCode = CountryCode.Krakozhia,
             },
         };
 
@@ -296,6 +296,35 @@ public class BasicTests
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().BeEquivalentTo([
             new ValidationError("Address.Country", "The specified condition was not met."),
+        ]);
+    }
+
+    [TestCase("NotInEnum")]
+    [TestCase("999")]
+    public async Task UnmappedEnumAddressCountry_ReturnsFailed(string unmappedCountry)
+    {
+        // Arrange
+        var sut = new CreateCustomerValiMapper(new FakeCountryService(unmappedCountry));
+        var dto = new CreateCustomerDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Anytown",
+                Country = unmappedCountry,
+            },
+        };
+
+        // Act
+        var actual = await sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.Country", "Value is not a valid CountryCode."),
         ]);
     }
 
