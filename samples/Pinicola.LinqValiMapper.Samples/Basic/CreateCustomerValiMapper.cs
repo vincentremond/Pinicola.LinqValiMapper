@@ -1,10 +1,10 @@
 using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Tests.Basic.Domain;
-using Pinicola.LinqValiMapper.Tests.Basic.Dto;
-using Pinicola.LinqValiMapper.Tests.Basic.Services;
+using Pinicola.LinqValiMapper.Samples.Basic.Domain;
+using Pinicola.LinqValiMapper.Samples.Basic.Dto;
+using Pinicola.LinqValiMapper.Samples.Basic.Services;
 
-namespace Pinicola.LinqValiMapper.Tests.Basic;
+namespace Pinicola.LinqValiMapper.Samples.Basic;
 
 public class CreateCustomerValiMapper(
     ICountryService countryService,

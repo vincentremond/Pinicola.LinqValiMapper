@@ -8,6 +8,9 @@
   <Folder Name="/src/">
     <Project Path="src/Pinicola.LinqValiMapper/Pinicola.LinqValiMapper.csproj" />
   </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Pinicola.LinqValiMapper.Samples/Pinicola.LinqValiMapper.Samples.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pinicola.LinqValiMapper.Benchmarks/Pinicola.LinqValiMapper.Benchmarks.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Tests/Pinicola.LinqValiMapper.Tests.csproj" />

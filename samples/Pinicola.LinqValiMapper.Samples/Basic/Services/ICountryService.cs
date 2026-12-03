@@ -1,4 +1,4 @@
-namespace Pinicola.LinqValiMapper.Tests.Basic.Services;
+namespace Pinicola.LinqValiMapper.Samples.Basic.Services;
 
 public interface ICountryService
 {

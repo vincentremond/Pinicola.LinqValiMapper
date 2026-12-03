@@ -1,4 +1,4 @@
-namespace Pinicola.LinqValiMapper.Tests.Basic.Dto;
+namespace Pinicola.LinqValiMapper.Samples.Basic.Dto;
 
 public class CustomerAddressDto
 {

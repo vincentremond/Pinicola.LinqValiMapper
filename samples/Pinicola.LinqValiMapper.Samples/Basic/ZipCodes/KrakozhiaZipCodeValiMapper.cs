@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
 using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Tests.Basic.Domain;
+using Pinicola.LinqValiMapper.Samples.Basic.Domain;
 
-namespace Pinicola.LinqValiMapper.Tests.Basic.ZipCodes;
+namespace Pinicola.LinqValiMapper.Samples.Basic.ZipCodes;
 
 public partial class KrakozhiaZipCodeValiMapper : IValiMapperStrategy<CountryCode, string, ZipCode>
 {

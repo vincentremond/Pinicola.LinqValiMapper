@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
 
-namespace Pinicola.LinqValiMapper.Tests.Basic.Services;
+namespace Pinicola.LinqValiMapper.Samples.Basic.Services;
 
-internal sealed class FakeCountryService(params ImmutableList<string> validCountries) : ICountryService
+public sealed class FakeCountryService(params ImmutableList<string> validCountries) : ICountryService
 {
     private readonly HashSet<string> _validCountries = new(validCountries, StringComparer.OrdinalIgnoreCase);
 

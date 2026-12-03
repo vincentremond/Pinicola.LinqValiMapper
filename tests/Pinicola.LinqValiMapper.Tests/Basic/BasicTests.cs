@@ -1,10 +1,11 @@
 using AwesomeAssertions;
 using Pinicola.LinqValiMapper.Model;
+using Pinicola.LinqValiMapper.Samples.Basic;
+using Pinicola.LinqValiMapper.Samples.Basic.Domain;
+using Pinicola.LinqValiMapper.Samples.Basic.Dto;
+using Pinicola.LinqValiMapper.Samples.Basic.Services;
+using Pinicola.LinqValiMapper.Samples.Basic.ZipCodes;
 using Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
-using Pinicola.LinqValiMapper.Tests.Basic.Domain;
-using Pinicola.LinqValiMapper.Tests.Basic.Dto;
-using Pinicola.LinqValiMapper.Tests.Basic.Services;
-using Pinicola.LinqValiMapper.Tests.Basic.ZipCodes;
 
 namespace Pinicola.LinqValiMapper.Tests.Basic;
 

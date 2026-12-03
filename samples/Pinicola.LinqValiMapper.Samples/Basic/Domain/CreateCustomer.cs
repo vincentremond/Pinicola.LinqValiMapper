@@ -1,4 +1,4 @@
-namespace Pinicola.LinqValiMapper.Tests.Basic.Domain;
+namespace Pinicola.LinqValiMapper.Samples.Basic.Domain;
 
 public record CreateCustomer
 {
