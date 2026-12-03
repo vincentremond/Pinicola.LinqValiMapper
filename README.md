@@ -191,9 +191,9 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
   - [x] `IsDefined()` on raw enum DTO properties (rejects invalid cast integers such as `(CountryCode)999`)
   - [x] `NotEmpty()` on `Guid` / `Guid?` (rejects `Guid.Empty`)
   - [x] `OneOf(...)` / `Equal(...)` / `NotEqual(...)`
-- [ ] **Collections**:
+- [x] **Collections**:
   - [x] `MinCount(n)`, `MaxCount(n)`, `Count(min, max)` / `HasCount(...)`
-  - [ ] `Unique()` and `UniqueBy(keySelector)` (reporting indexed duplicate paths such as `Lines[2].Sku`)
+  - [x] `Unique()` and `UniqueBy(keySelector)` (reporting indexed duplicate paths such as `Lines[2].Sku`)
 
 ### 3. Error Output, Rule Modifiers & Cross-Property Validation
 - [ ] **`Failed.ToDictionary()`**: Produce `IDictionary<string, string[]>` ready for ASP.NET Core `TypedResults.ValidationProblem(...)`.

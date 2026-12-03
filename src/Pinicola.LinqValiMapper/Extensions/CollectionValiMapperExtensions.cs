@@ -62,6 +62,20 @@ public static class CollectionValiMapperExtensions
         ) =>
             await MaterializeCollection(items, expression).Count(minCount, maxCount);
 
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> Unique(
+            IEqualityComparer<TItem>? comparer = null,
+            [CallerArgumentExpression(nameof(items))] string expression = ""
+        ) =>
+            await MaterializeCollection(items, expression).Unique(comparer);
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> UniqueBy<TKey>(
+            Func<TItem, TKey> keySelector,
+            IEqualityComparer<TKey>? comparer = null,
+            [CallerArgumentExpression(nameof(items))] string expression = "",
+            [CallerArgumentExpression(nameof(keySelector))] string keyExpression = ""
+        ) =>
+            await MaterializeCollection(items, expression).UniqueBy(keySelector, comparer, keyExpression);
+
         public async ValueTask<ValiMapResult<ImmutableList<TResult>>> ValiMapEach<TResult>(
             Func<TItem, ValueTask<ValiMapResult<TResult>>> itemMapper,
             [CallerArgumentExpression(nameof(items))] string expression = ""
@@ -145,6 +159,38 @@ public static class CollectionValiMapperExtensions
         public async ValueTask<ValiMapResult<ImmutableList<TItem>>> HasCount(int minCount, int maxCount) =>
             await sourceTask.Count(minCount, maxCount);
 
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> Unique(IEqualityComparer<TItem>? comparer = null) =>
+            await sourceTask switch
+            {
+                Mapped<ImmutableList<TItem>> mapped => ValidateUniqueBy(
+                    mapped.Value,
+                    mapped.PropertyPath,
+                    static x => x,
+                    string.Empty,
+                    comparer,
+                    isSelfKey: true
+                ),
+                Failed failed => failed,
+            };
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> UniqueBy<TKey>(
+            Func<TItem, TKey> keySelector,
+            IEqualityComparer<TKey>? comparer = null,
+            [CallerArgumentExpression(nameof(keySelector))] string keyExpression = ""
+        ) =>
+            await sourceTask switch
+            {
+                Mapped<ImmutableList<TItem>> mapped => ValidateUniqueBy(
+                    mapped.Value,
+                    mapped.PropertyPath,
+                    keySelector,
+                    PropertyPathHelper.FromExpression(keyExpression),
+                    comparer,
+                    isSelfKey: false
+                ),
+                Failed failed => failed,
+            };
+
         public async ValueTask<ValiMapResult<ImmutableList<TResult>>> ValiMapEach<TResult>(
             Func<TItem, ValueTask<ValiMapResult<TResult>>> itemMapper
         ) =>
@@ -203,6 +249,51 @@ public static class CollectionValiMapperExtensions
 
         var list = items as ImmutableList<TItem> ?? items.ToImmutableList();
         return new Mapped<ImmutableList<TItem>>(list, path);
+    }
+
+    private static ValiMapResult<ImmutableList<TItem>> ValidateUniqueBy<TItem, TKey>(
+        ImmutableList<TItem> items,
+        string collectionPath,
+        Func<TItem, TKey> keySelector,
+        string keySubPath,
+        IEqualityComparer<TKey>? comparer,
+        bool isSelfKey
+    )
+    {
+        var seen = new HashSet<TKey>(comparer ?? EqualityComparer<TKey>.Default);
+        ImmutableList<ValidationError>.Builder? errorsBuilder = null;
+
+        for (var index = 0; index < items.Count; index++)
+        {
+            var item = items[index];
+            var itemPath = string.IsNullOrEmpty(collectionPath)
+                ? $"[{index}]"
+                : $"{collectionPath}[{index}]";
+
+            if (item is null)
+            {
+                errorsBuilder ??= ImmutableList.CreateBuilder<ValidationError>();
+                errorsBuilder.Add(new ValidationError(itemPath, "Value cannot be null."));
+                continue;
+            }
+
+            var key = keySelector(item);
+            if (!seen.Add(key))
+            {
+                errorsBuilder ??= ImmutableList.CreateBuilder<ValidationError>();
+                var errorPath = string.IsNullOrEmpty(keySubPath)
+                    ? itemPath
+                    : $"{itemPath}.{keySubPath}";
+                var message = isSelfKey
+                    ? $"Duplicate value '{key}'."
+                    : $"Duplicate key '{key}'.";
+                errorsBuilder.Add(new ValidationError(errorPath, message));
+            }
+        }
+
+        return errorsBuilder is null
+            ? new Mapped<ImmutableList<TItem>>(items, collectionPath)
+            : new Failed(errorsBuilder.ToImmutable());
     }
 
     private static async ValueTask<ValiMapResult<ImmutableList<TResult>>> ValiMapEachCore<TItem, TResult>(

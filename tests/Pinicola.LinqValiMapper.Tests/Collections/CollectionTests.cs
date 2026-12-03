@@ -223,4 +223,34 @@ public class CollectionTests
             new ValidationError("Lines", "Collection must contain at most 2 items.")
         );
     }
+
+    [Test]
+    public async Task UniqueAndUniqueBy_ReportIndexedDuplicatePaths()
+    {
+        // Arrange
+        var dto = new CreateOrderDto
+        {
+            Tags = ["alpha", "beta", "ALPHA"],
+            Lines =
+            [
+                new OrderLineDto { Sku = "SKU-1", Quantity = 1 },
+                new OrderLineDto { Sku = "SKU-2", Quantity = 2 },
+                new OrderLineDto { Sku = "SKU-1", Quantity = 5 },
+            ],
+        };
+
+        // Act
+        var actual = await (
+            from tags in dto.Tags.ValiMapEach(t => t.NotEmpty()).Unique(StringComparer.OrdinalIgnoreCase)
+            from lines in dto.Lines.ValiMapEach(new OrderLineValiMapper(), CancellationToken.None).UniqueBy(x => x.Sku)
+            select new CreateOrder { Tags = tags, Lines = lines }
+        );
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("Tags[2]", "Duplicate value 'ALPHA'."),
+            new ValidationError("Lines[2].Sku", "Duplicate key 'SKU-1'.")
+        );
+    }
 }
