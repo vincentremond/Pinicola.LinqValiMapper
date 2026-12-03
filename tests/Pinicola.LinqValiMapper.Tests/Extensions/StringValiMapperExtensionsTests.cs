@@ -124,4 +124,42 @@ public class StringValiMapperExtensionsTests
         actual.Should().BeValid(out var result);
         result.Bio.Should().Be(expected);
     }
+
+    [Test]
+    public async Task NotWhiteSpace_WhenNonWhitespace_ReturnsMapped()
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = "Alice", LastName = "Smith" };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.NotWhiteSpace()
+            from lastName in dto.LastName
+            select new Profile(firstName, lastName, null)
+        );
+
+        // Assert
+        actual.Should().BeValid(out var result);
+        result.FirstName.Should().Be("Alice");
+    }
+
+    [TestCase(null, "Value cannot be null.")]
+    [TestCase("", "Value cannot be empty or whitespace.")]
+    [TestCase("   \t\r\n ", "Value cannot be empty or whitespace.")]
+    public async Task NotWhiteSpace_WhenNullEmptyOrWhitespace_ReturnsFailed(string? invalidValue, string expectedMessage)
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = invalidValue!, LastName = "Smith" };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.NotWhiteSpace()
+            from lastName in dto.LastName
+            select new Profile(firstName, lastName, null)
+        );
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(new ValidationError("FirstName", expectedMessage));
+    }
 }
