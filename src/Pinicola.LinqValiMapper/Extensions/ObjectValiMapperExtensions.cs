@@ -14,11 +14,22 @@ public static class ObjectValiMapperExtensions
 
     extension<TSource>(ValiMapResult<TSource> source)
     {
+        public ValiMapResult<TSource> Must(Func<TSource, bool> predicate) =>
+            source switch
+            {
+                Mapped<TSource> mapped when predicate(mapped.Value) => mapped,
+                Mapped<TSource> => new Failed(),
+                Failed failed => failed,
+            };
+
         public ValiMapResult<TResult> ValiMap<TResult>(Func<TSource, ValiMapResult<TResult>> mapper) =>
             source switch
             {
                 Mapped<TSource> mapped => mapper(mapped.Value),
                 Failed failed => failed,
             };
+
+        public ValiMapResult<TResult> ValiMap<TResult>(IValiMapper<TSource, TResult> mapper) =>
+            source.ValiMap(mapper.ValiMap);
     }
 }

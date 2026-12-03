@@ -1,57 +1,21 @@
 using AwesomeAssertions;
-using Pinicola.LinqValiMapper.Extensions;
-using Pinicola.LinqValiMapper.Model;
 using Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
+using Pinicola.LinqValiMapper.Tests.Basic.Domain;
+using Pinicola.LinqValiMapper.Tests.Basic.Dto;
+using Pinicola.LinqValiMapper.Tests.Basic.Services;
 
-namespace Pinicola.LinqValiMapper.Tests;
+namespace Pinicola.LinqValiMapper.Tests.Basic;
 
 [TestFixture]
 public class BasicTests
 {
-    public class CreateCustomerDto
-    {
-        public string Name { get; set; } = null!;
-        public int Age { get; set; }
-        public CustomerAddressDto Address { get; set; } = null!;
-    }
+    private CreateCustomerValiMapper _sut = null!;
 
-    public class CustomerAddressDto
+    [SetUp]
+    public void SetUp()
     {
-        public string Street { get; set; } = null!;
-        public string City { get; set; } = null!;
+        _sut = new CreateCustomerValiMapper(new FakeCountryService("Krakozhia", "France"));
     }
-
-    public record CreateCustomer
-    {
-        public required string Name { get; init; }
-        public required int Age { get; init; }
-        public required CustomerAddress Address { get; init; }
-    }
-
-    public record CustomerAddress
-    {
-        public required string Street { get; init; }
-        public required string City { get; init; }
-    }
-
-    private static ValiMapResult<CreateCustomer> ValiMap(CreateCustomerDto dto) =>
-        from name in dto.Name.NotNull().NotEmpty()
-        from age in dto.Age.Positive()
-        from address in dto.Address.NotNull().ValiMap(address =>
-            from street in address.Street.NotNull().NotEmpty()
-            from city in address.City.NotNull().NotEmpty()
-            select new CustomerAddress
-            {
-                Street = street,
-                City = city,
-            }
-        )
-        select new CreateCustomer
-        {
-            Name = name,
-            Age = age,
-            Address = address,
-        };
 
     [Test]
     public void ValidCustomer_ReturnsMappedCustomer()
@@ -65,6 +29,7 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
+                Country = "Krakozhia",
             },
         };
         var expected = new CreateCustomer
@@ -75,11 +40,12 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
+                Country = "Krakozhia",
             },
         };
 
         // Act
-        var actual = ValiMap(dto);
+        var actual = _sut.ValiMap(dto);
 
         // Assert
         actual.Should().BeValid(out var result);
@@ -99,11 +65,12 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
+                Country = "Krakozhia",
             },
         };
 
         // Act
-        var actual = ValiMap(dto);
+        var actual = _sut.ValiMap(dto);
 
         // Assert
         actual.Should().BeFailed();
@@ -122,11 +89,12 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
+                Country = "Krakozhia",
             },
         };
 
         // Act
-        var actual = ValiMap(dto);
+        var actual = _sut.ValiMap(dto);
 
         // Assert
         actual.Should().BeFailed();
@@ -144,7 +112,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = ValiMap(dto);
+        var actual = _sut.ValiMap(dto);
 
         // Assert
         actual.Should().BeFailed();
@@ -163,11 +131,12 @@ public class BasicTests
             {
                 Street = invalidStreet!,
                 City = "Anytown",
+                Country = "Krakozhia",
             },
         };
 
         // Act
-        var actual = ValiMap(dto);
+        var actual = _sut.ValiMap(dto);
 
         // Assert
         actual.Should().BeFailed();
@@ -186,11 +155,59 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = invalidCity!,
+                Country = "Krakozhia",
             },
         };
 
         // Act
-        var actual = ValiMap(dto);
+        var actual = _sut.ValiMap(dto);
+
+        // Assert
+        actual.Should().BeFailed();
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    public void NullOrEmptyAddressCountry_ReturnsFailed(string? invalidCountry)
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            Name = "John Doe",
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Anytown",
+                Country = invalidCountry!,
+            },
+        };
+
+        // Act
+        var actual = _sut.ValiMap(dto);
+
+        // Assert
+        actual.Should().BeFailed();
+    }
+
+    [Test]
+    public void InvalidAddressCountry_ReturnsFailed()
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            Name = "John Doe",
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Anytown",
+                Country = "Atlantis",
+            },
+        };
+
+        // Act
+        var actual = _sut.ValiMap(dto);
 
         // Assert
         actual.Should().BeFailed();
