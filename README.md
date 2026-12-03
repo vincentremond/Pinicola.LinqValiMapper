@@ -167,45 +167,9 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 
 ---
 
-## Roadmap
+## TODO
 
-### 1. Value Parsing, Normalization & Optional Rules
-- [x] **Generic `.Parse<T>()` via `IParsable<T>`**: Validate and map `string` into `Guid`, `DateOnly`, `DateTimeOffset`, `TimeSpan`, `decimal`, `int`, `Uri`, or custom `IParsable<T>` domain value objects (`dto.BirthDate.Parse<DateOnly>()`).
-- [x] **String normalization pre-transforms**:
-  - [x] `.Trim()` / `.Trimmed()` (`dto.FirstName.Trimmed().NotEmpty()`, `dto.FirstName.NotNull().Trim().NotEmpty()`)
-  - [x] `.NullIfWhiteSpace()` / `.NullIfEmpty()` for optional strings (`ValiMapResult<string?>`)
-- [x] **Chainable `.MayBeNull(...)` for optional fields**: Validate and map only when non-null (`dto.Nickname.MayBeNull(n => n.NotEmpty().MaxLength(30))`, `dto.SecondaryAddress.MayBeNull(addressMapper, ct)`).
-
-### 2. Built-In Validation Rules
-- [x] **Strings**:
-  - [x] `NotWhiteSpace()`
-  - [x] `Length(min, max)`, `Length(exact)` (and `HasLength(...)` directly on `string`), `MinLength(min)`, `MaxLength(max)`
-  - [x] `Matches(Regex)` and `Matches([StringSyntax(StringSyntaxAttribute.Regex)] string pattern)`
-  - [x] `EmailAddress()`, `StartsWith(...)` (`MustStartWith(...)`), `EndsWith(...)` (`MustEndWith(...)`), `Contains(...)` (`MustContain(...)`)
-- [x] **Numbers & Comparables (`INumber<T>` / `IComparable<T>`)**:
-  - [x] Generalize `Positive()` across `INumber<T>` (`int`, `long`, `decimal`, `double`, etc.) and add `NonNegative()` (`>= 0`)
-  - [x] `GreaterThan(v)`, `GreaterThanOrEqualTo(v)`, `LessThan(v)`, `LessThanOrEqualTo(v)` (including `DateOnly`, `DateTimeOffset`, `TimeSpan`)
-  - [x] `Between(min, max)` (inclusive) and `ExclusiveBetween(min, max)`
-  - [x] `PrecisionScale(precision, scale, ignoreTrailingZeros)` for `decimal`
-- [x] **Enums, Guids & Sets**:
-  - [x] `IsDefined()` on raw enum DTO properties (rejects invalid cast integers such as `(CountryCode)999`)
-  - [x] `NotEmpty()` on `Guid` / `Guid?` (rejects `Guid.Empty`)
-  - [x] `OneOf(...)` / `Equal(...)` / `NotEqual(...)`
-- [x] **Collections**:
-  - [x] `MinCount(n)`, `MaxCount(n)`, `Count(min, max)` / `HasCount(...)`
-  - [x] `Unique()` and `UniqueBy(keySelector)` (reporting indexed duplicate paths such as `Lines[2].Sku`)
-
-### 3. Error Output, Rule Modifiers & Cross-Property Validation
-- [x] **`Failed.ToDictionary()`**: Produce `IDictionary<string, string[]>` ready for ASP.NET Core `TypedResults.ValidationProblem(...)`.
-- [x] **Error codes & fluent overrides**:
-  - [x] Optional `ErrorCode` on `ValidationError`
-  - [x] `.WithMessage(...)` and `.WithCode(...)` modifiers on validation steps
-- [x] **LINQ `where` clause support (`Where` extension)**: Cross-property validation directly in LINQ queries (`where startDate <= endDate`).
-
-### 4. Dependency Injection, Dispatcher & Polymorphism
-- [x] **DI assembly scanning (`Pinicola.LinqValiMapper.DependencyInjection`)**: `services.AddValiMappersFromAssemblyContaining<T>()` to register all `IValiMapper<,>`, `IValiMapperStrategy<,,>`, and open-generic `IValiMapperStrategyResolver<,,>`.
-- [x] **`IValiMapperDispatcher` facade**: Optional central entrypoint (`dispatcher.ValiMap<TIn, TOut>(dto, ct)`) backed by `IServiceProvider`.
-- [x] **Polymorphic subtype mapping**: Runtime type dispatch for abstract/derived DTO hierarchies (`PaymentDto` -> `CardPaymentDto` / `SepaPaymentDto`).
-
-### 5. Testing Ergonomics
-- [x] **Richer test assertions**: Fluent helpers on `ValiMapResultAssertions` (e.g. `AndWhichConstraint` chaining, `.HaveErrorFor("Address.ZipCode")`).
+- [ ] Warning as error
+- [ ] Convention tests
+- [ ] Coverage
+- [ ] AspNetCore

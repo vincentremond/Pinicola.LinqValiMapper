@@ -6,15 +6,15 @@ namespace Pinicola.LinqValiMapper.Extensions;
 
 public static class CollectionValiMapperExtensions
 {
-    extension<TItem>(IEnumerable<TItem>? items) where TItem : class
+    extension<TItem>(IEnumerable<TItem?>? items) where TItem : class
     {
         public async ValueTask<ValiMapResult<ImmutableList<TItem>>> ValiMapEach(
             [CallerArgumentExpression(nameof(items))] string expression = ""
         ) =>
-            await ValiMapEachCore<TItem, TItem>(
+            await ValiMapEachCore<TItem?, TItem>(
                 items,
                 PropertyPathHelper.FromExpression(expression),
-                static async (item, _) => new Mapped<TItem>(item),
+                static async (item, _) => new Mapped<TItem>(item!),
                 CancellationToken.None
             );
     }
@@ -112,15 +112,15 @@ public static class CollectionValiMapperExtensions
             );
     }
 
-    extension<TItem>(ValueTask<ValiMapResult<ImmutableList<TItem>>> sourceTask) where TItem : class
+    extension<TItem>(ValueTask<ValiMapResult<ImmutableList<TItem?>>> sourceTask) where TItem : class
     {
         public async ValueTask<ValiMapResult<ImmutableList<TItem>>> ValiMapEach() =>
             await sourceTask switch
             {
-                Mapped<ImmutableList<TItem>> mapped => await ValiMapEachCore<TItem, TItem>(
+                Mapped<ImmutableList<TItem?>> mapped => await ValiMapEachCore<TItem?, TItem>(
                     mapped.Value,
                     mapped.PropertyPath,
-                    static async (item, _) => new Mapped<TItem>(item),
+                    static async (item, _) => new Mapped<TItem>(item!),
                     CancellationToken.None
                 ),
                 Failed failed => failed,
