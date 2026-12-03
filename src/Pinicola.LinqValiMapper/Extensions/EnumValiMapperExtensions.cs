@@ -26,4 +26,28 @@ public static class EnumValiMapperExtensions
                 Failed failed => failed,
             };
     }
+
+    extension<TEnum>(TEnum value) where TEnum : struct, Enum
+    {
+        public async ValueTask<ValiMapResult<TEnum>> IsDefined(
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            Enum.IsDefined(value)
+                ? new Mapped<TEnum>(value, PropertyPathHelper.FromExpression(expression))
+                : new Failed(PropertyPathHelper.FromExpression(expression), $"Value is not a valid {typeof(TEnum).Name}.");
+    }
+
+    extension<TEnum>(TEnum? value) where TEnum : struct, Enum
+    {
+        public async ValueTask<ValiMapResult<TEnum>> IsDefined(
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).IsDefined();
+    }
+
+    extension<TEnum>(ValueTask<ValiMapResult<TEnum>> value) where TEnum : struct, Enum
+    {
+        public async ValueTask<ValiMapResult<TEnum>> IsDefined() =>
+            await value.Must(Enum.IsDefined, $"Value is not a valid {typeof(TEnum).Name}.");
+    }
 }
