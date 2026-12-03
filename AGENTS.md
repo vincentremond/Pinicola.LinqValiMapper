@@ -47,8 +47,9 @@ When making changes, **keep changes minimal**, ask clarifying questions whenever
 - `src/Pinicola.LinqValiMapper/` — Core dependency-free library (`IValiMapper`, strategy/dispatcher/polymorphic mappers, `Model/`, `Extensions/`).
 - `src/Pinicola.LinqValiMapper.DependencyInjection/` — `IServiceCollection` assembly-scanning extensions (`AddValiMappersFromAssemblyContaining<T>()`).
 - `samples/Pinicola.LinqValiMapper.Samples/` — Reference sample domain, DTOs, services, and mappers (`Pinicola.LinqValiMapper.Samples.Basic`).
-- `tests/Pinicola.LinqValiMapper.Tests/` — NUnit + `AwesomeAssertions` test suite (`Basic/`, `Collections/`, `Extensions/`, and custom `ValiMapResultAssertions` in `AwesomeExtensions/`).
+- `tests/Pinicola.LinqValiMapper.Tests/` — NUnit + `AwesomeAssertions` unit test suite for core library features (`Collections/`, `Extensions/`, and custom `ValiMapResultAssertions` in `AwesomeExtensions/`).
 - `tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/` — Unit tests for `Pinicola.LinqValiMapper.DependencyInjection`.
+- `tests/Pinicola.LinqValiMapper.Samples.Tests/` — End-to-end tests exercising `Pinicola.LinqValiMapper.Samples`.
 - `tests/Pinicola.LinqValiMapper.Benchmarks/` — BenchmarkDotNet suite comparing `CompilerAsync` (`/p:UseRuntimeAsync=false`) vs `RuntimeAsync` (`/p:UseRuntimeAsync=true`) with `MemoryDiagnoser`.
 
 ---

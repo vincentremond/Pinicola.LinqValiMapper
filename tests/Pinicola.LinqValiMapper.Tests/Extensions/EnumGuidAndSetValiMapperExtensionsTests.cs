@@ -1,7 +1,6 @@
 using AwesomeAssertions;
 using Pinicola.LinqValiMapper.Extensions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Samples.Basic.Domain;
 using Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
 
 namespace Pinicola.LinqValiMapper.Tests.Extensions;
@@ -9,48 +8,74 @@ namespace Pinicola.LinqValiMapper.Tests.Extensions;
 [TestFixture]
 public class EnumGuidAndSetValiMapperExtensionsTests
 {
+    public enum OrderStatus
+    {
+        Pending,
+        Shipped,
+    }
+
     public class RawEnumDto
     {
-        public CountryCode Country { get; set; }
-        public CountryCode? OptionalCountry { get; set; }
+        public OrderStatus Status { get; set; }
+        public OrderStatus? OptionalStatus { get; set; }
+        public string RawStatus { get; set; } = null!;
+    }
+
+    [Test]
+    public async Task ToEnum_ParsesCaseSensitiveAndCaseInsensitiveAndRejectsInvalidOrNumericStrings()
+    {
+        // Arrange
+        var validDto = new RawEnumDto { RawStatus = "shipped" };
+
+        // Act
+        var sensitiveResult = await validDto.RawStatus.ToEnum<OrderStatus>();
+        var insensitiveResult = await validDto.RawStatus.ToEnum<OrderStatus>(ignoreCase: true);
+        var numericResult = await "999".ToEnum<OrderStatus>();
+        var nullResult = await ((string?)null).ToEnum<OrderStatus>();
+
+        // Assert
+        sensitiveResult.Should().HaveErrorFor("RawStatus", "Value is not a valid OrderStatus.");
+        insensitiveResult.Should().BeValid().Which.Should().Be(OrderStatus.Shipped);
+        numericResult.Should().HaveErrorFor("", "Value is not a valid OrderStatus.");
+        nullResult.Should().HaveErrorFor("", "Value cannot be null.");
     }
 
     [Test]
     public async Task IsDefined_WhenDefinedEnumValues_ReturnsMapped()
     {
         // Arrange
-        var dto = new RawEnumDto { Country = CountryCode.France, OptionalCountry = CountryCode.Krakozhia };
+        var dto = new RawEnumDto { Status = OrderStatus.Pending, OptionalStatus = OrderStatus.Shipped };
 
         // Act
         var actual = await (
-            from country in dto.Country.IsDefined()
-            from optionalCountry in dto.OptionalCountry.IsDefined()
-            select (country, optionalCountry)
+            from status in dto.Status.IsDefined()
+            from optionalStatus in dto.OptionalStatus.IsDefined()
+            select (status, optionalStatus)
         );
 
         // Assert
         actual.Should().BeValid(out var result);
-        result.Should().Be((CountryCode.France, CountryCode.Krakozhia));
+        result.Should().Be((OrderStatus.Pending, OrderStatus.Shipped));
     }
 
     [Test]
     public async Task IsDefined_WhenUndefinedCastIntegerOrNull_AccumulatesErrors()
     {
         // Arrange
-        var dto = new RawEnumDto { Country = (CountryCode)999, OptionalCountry = null };
+        var dto = new RawEnumDto { Status = (OrderStatus)999, OptionalStatus = null };
 
         // Act
         var actual = await (
-            from country in dto.Country.IsDefined()
-            from optionalCountry in dto.OptionalCountry.IsDefined()
-            select (country, optionalCountry)
+            from status in dto.Status.IsDefined()
+            from optionalStatus in dto.OptionalStatus.IsDefined()
+            select (status, optionalStatus)
         );
 
         // Assert
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().Equal(
-            new ValidationError("Country", "Value is not a valid CountryCode."),
-            new ValidationError("OptionalCountry", "Value cannot be null.")
+            new ValidationError("Status", "Value is not a valid OrderStatus."),
+            new ValidationError("OptionalStatus", "Value cannot be null.")
         );
     }
 

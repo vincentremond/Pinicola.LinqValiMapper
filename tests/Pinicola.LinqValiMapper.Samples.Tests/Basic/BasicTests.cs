@@ -7,7 +7,7 @@ using Pinicola.LinqValiMapper.Samples.Basic.Services;
 using Pinicola.LinqValiMapper.Samples.Basic.ZipCodes;
 using Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
 
-namespace Pinicola.LinqValiMapper.Tests.Basic;
+namespace Pinicola.LinqValiMapper.Samples.Tests.Basic;
 
 [TestFixture]
 public class BasicTests
