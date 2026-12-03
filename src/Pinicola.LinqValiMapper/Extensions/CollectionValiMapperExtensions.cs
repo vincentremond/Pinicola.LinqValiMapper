@@ -37,6 +37,31 @@ public static class CollectionValiMapperExtensions
                 : new Failed(path, "Value cannot be empty.");
         }
 
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> MinCount(
+            int minCount,
+            [CallerArgumentExpression(nameof(items))] string expression = ""
+        ) =>
+            await MaterializeCollection(items, expression).MinCount(minCount);
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> MaxCount(
+            int maxCount,
+            [CallerArgumentExpression(nameof(items))] string expression = ""
+        ) =>
+            await MaterializeCollection(items, expression).MaxCount(maxCount);
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> HasCount(
+            int exactCount,
+            [CallerArgumentExpression(nameof(items))] string expression = ""
+        ) =>
+            await MaterializeCollection(items, expression).Count(exactCount);
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> HasCount(
+            int minCount,
+            int maxCount,
+            [CallerArgumentExpression(nameof(items))] string expression = ""
+        ) =>
+            await MaterializeCollection(items, expression).Count(minCount, maxCount);
+
         public async ValueTask<ValiMapResult<ImmutableList<TResult>>> ValiMapEach<TResult>(
             Func<TItem, ValueTask<ValiMapResult<TResult>>> itemMapper,
             [CallerArgumentExpression(nameof(items))] string expression = ""
@@ -90,6 +115,36 @@ public static class CollectionValiMapperExtensions
 
     extension<TItem>(ValueTask<ValiMapResult<ImmutableList<TItem>>> sourceTask)
     {
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> MinCount(int minCount) =>
+            await sourceTask.Must(
+                list => list.Count >= minCount,
+                $"Collection must contain at least {minCount} items."
+            );
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> MaxCount(int maxCount) =>
+            await sourceTask.Must(
+                list => list.Count <= maxCount,
+                $"Collection must contain at most {maxCount} items."
+            );
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> Count(int exactCount) =>
+            await sourceTask.Must(
+                list => list.Count == exactCount,
+                $"Collection must contain {exactCount} items."
+            );
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> Count(int minCount, int maxCount) =>
+            await sourceTask.Must(
+                list => list.Count >= minCount && list.Count <= maxCount,
+                $"Collection count must be between {minCount} and {maxCount} items."
+            );
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> HasCount(int exactCount) =>
+            await sourceTask.Count(exactCount);
+
+        public async ValueTask<ValiMapResult<ImmutableList<TItem>>> HasCount(int minCount, int maxCount) =>
+            await sourceTask.Count(minCount, maxCount);
+
         public async ValueTask<ValiMapResult<ImmutableList<TResult>>> ValiMapEach<TResult>(
             Func<TItem, ValueTask<ValiMapResult<TResult>>> itemMapper
         ) =>
@@ -133,6 +188,21 @@ public static class CollectionValiMapperExtensions
                 ),
                 Failed failed => failed,
             };
+    }
+
+    private static async ValueTask<ValiMapResult<ImmutableList<TItem>>> MaterializeCollection<TItem>(
+        IEnumerable<TItem>? items,
+        string expression
+    )
+    {
+        var path = PropertyPathHelper.FromExpression(expression);
+        if (items is null)
+        {
+            return new Failed(path, "Value cannot be null.");
+        }
+
+        var list = items as ImmutableList<TItem> ?? items.ToImmutableList();
+        return new Mapped<ImmutableList<TItem>>(list, path);
     }
 
     private static async ValueTask<ValiMapResult<ImmutableList<TResult>>> ValiMapEachCore<TItem, TResult>(

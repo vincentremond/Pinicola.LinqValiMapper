@@ -179,4 +179,48 @@ public class CollectionTests
             new ValidationError("Lines[2]", "Value cannot be null.")
         );
     }
+
+    [Test]
+    public async Task MinCountMaxCountAndCount_ValidateCollectionSizes()
+    {
+        // Arrange
+        var validDto = new CreateOrderDto
+        {
+            Tags = ["a", "b"],
+            Lines = [new OrderLineDto { Sku = "SKU-1", Quantity = 1 }],
+        };
+
+        var invalidDto = new CreateOrderDto
+        {
+            Tags = ["only-one"],
+            Lines =
+            [
+                new OrderLineDto { Sku = "SKU-1", Quantity = 1 },
+                new OrderLineDto { Sku = "SKU-2", Quantity = 1 },
+                new OrderLineDto { Sku = "SKU-3", Quantity = 1 },
+            ],
+        };
+
+        // Act
+        var validResult = await (
+            from tags in validDto.Tags.MinCount(2).MaxCount(5).ValiMapEach(t => t.NotEmpty())
+            from lines in validDto.Lines.HasCount(1, 2).ValiMapEach(new OrderLineValiMapper(), CancellationToken.None).Count(1)
+            select new CreateOrder { Tags = tags, Lines = lines }
+        );
+
+        var invalidResult = await (
+            from tags in invalidDto.Tags.MinCount(2)
+            from lines in invalidDto.Lines.MaxCount(2)
+            select (tags, lines)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out _);
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("Tags", "Collection must contain at least 2 items."),
+            new ValidationError("Lines", "Collection must contain at most 2 items.")
+        );
+    }
 }

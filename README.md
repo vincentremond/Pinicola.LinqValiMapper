@@ -192,7 +192,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
   - [x] `NotEmpty()` on `Guid` / `Guid?` (rejects `Guid.Empty`)
   - [x] `OneOf(...)` / `Equal(...)` / `NotEqual(...)`
 - [ ] **Collections**:
-  - [ ] `MinCount(n)`, `MaxCount(n)`, `Count(min, max)`
+  - [x] `MinCount(n)`, `MaxCount(n)`, `Count(min, max)` / `HasCount(...)`
   - [ ] `Unique()` and `UniqueBy(keySelector)` (reporting indexed duplicate paths such as `Lines[2].Sku`)
 
 ### 3. Error Output, Rule Modifiers & Cross-Property Validation
