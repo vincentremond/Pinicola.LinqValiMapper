@@ -205,7 +205,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 ### 4. Dependency Injection, Dispatcher & Polymorphism
 - [x] **DI assembly scanning (`Pinicola.LinqValiMapper.DependencyInjection` or built-in)**: `services.AddValiMappersFromAssemblyContaining<T>()` to register all `IValiMapper<,>`, `IValiMapperStrategy<,,>`, and open-generic `IValiMapperStrategyResolver<,,>`.
 - [x] **`IValiMapperDispatcher` facade**: Optional central entrypoint (`dispatcher.ValiMap<TIn, TOut>(dto, ct)`) backed by `IServiceProvider`.
-- [ ] **Polymorphic subtype mapping**: Runtime type dispatch for abstract/derived DTO hierarchies (`PaymentDto` -> `CardPaymentDto` / `SepaPaymentDto`).
+- [x] **Polymorphic subtype mapping**: Runtime type dispatch for abstract/derived DTO hierarchies (`PaymentDto` -> `CardPaymentDto` / `SepaPaymentDto`).
 
 ### 5. Testing Ergonomics
 - [ ] **Richer test assertions**: Fluent helpers on `ValiMapResultAssertions` (e.g. `AndWhichConstraint` chaining, `.HaveErrorFor("Address.ZipCode")`).
