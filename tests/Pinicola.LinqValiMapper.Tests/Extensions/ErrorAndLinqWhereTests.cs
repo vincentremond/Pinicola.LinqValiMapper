@@ -42,4 +42,39 @@ public class ErrorAndLinqWhereTests
         inner.Errors.Should().Equal(new ValidationError("ZipCode", "Invalid zip code.", "ZIP_INVALID"));
         prefixed["ZipCode"].Should().Equal("Invalid zip code.");
     }
+
+    public class AccountDto
+    {
+        public string Username { get; set; } = null!;
+        public int Age { get; set; }
+    }
+
+    [TestCase("", "Username is required.", "USERNAME_REQUIRED")]
+    [TestCase("ab", "Username must have 3+ chars.", "USERNAME_MIN_LENGTH")]
+    public async Task WithMessageAndWithCode_OnlyOverridePrecedingFailedStep(
+        string invalidUsername,
+        string expectedMessage,
+        string expectedCode
+    )
+    {
+        // Arrange
+        var dto = new AccountDto { Username = invalidUsername, Age = 12 };
+
+        // Act
+        var actual = await (
+            from username in dto.Username
+                .NotEmpty().WithMessage("Username is required.").WithCode("USERNAME_REQUIRED")
+                .MinLength(3).WithMessage("Username must have 3+ chars.").WithCode("USERNAME_MIN_LENGTH")
+            from age in dto.Age
+                .GreaterThanOrEqualTo(18).WithMessage("Must be an adult.").WithCode("AGE_ADULT")
+            select (username, age)
+        );
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("Username", expectedMessage, expectedCode),
+            new ValidationError("Age", "Must be an adult.", "AGE_ADULT")
+        );
+    }
 }

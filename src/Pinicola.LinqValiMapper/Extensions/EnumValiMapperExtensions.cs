@@ -23,7 +23,7 @@ public static class EnumValiMapperExtensions
                 Mapped<string> mapped => Enum.TryParse<TEnum>(mapped.Value, ignoreCase, out var parsed) && Enum.IsDefined(parsed)
                     ? new Mapped<TEnum>(parsed, mapped.PropertyPath)
                     : new Failed(mapped.PropertyPath, $"Value is not a valid {typeof(TEnum).Name}."),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
     }
 

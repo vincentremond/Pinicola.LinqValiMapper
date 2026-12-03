@@ -197,9 +197,9 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 
 ### 3. Error Output, Rule Modifiers & Cross-Property Validation
 - [x] **`Failed.ToDictionary()`**: Produce `IDictionary<string, string[]>` ready for ASP.NET Core `TypedResults.ValidationProblem(...)`.
-- [ ] **Error codes & fluent overrides**:
+- [x] **Error codes & fluent overrides**:
   - [x] Optional `ErrorCode` on `ValidationError`
-  - [ ] `.WithMessage(...)` and `.WithCode(...)` modifiers on validation steps
+  - [x] `.WithMessage(...)` and `.WithCode(...)` modifiers on validation steps
 - [ ] **LINQ `where` clause support (`Where` extension)**: Cross-property validation directly in LINQ queries (`where startDate <= endDate`).
 
 ### 4. Dependency Injection, Dispatcher & Polymorphism

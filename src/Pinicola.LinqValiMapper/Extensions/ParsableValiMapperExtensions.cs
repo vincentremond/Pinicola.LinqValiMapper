@@ -23,7 +23,7 @@ public static class ParsableValiMapperExtensions
                 Mapped<string> mapped => T.TryParse(mapped.Value, provider, out var parsed) && parsed is not null
                     ? new Mapped<T>(parsed, mapped.PropertyPath)
                     : new Failed(mapped.PropertyPath, $"Value is not a valid {typeof(T).Name}."),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
     }
 }

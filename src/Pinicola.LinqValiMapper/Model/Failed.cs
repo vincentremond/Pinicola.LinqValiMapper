@@ -6,6 +6,8 @@ public record Failed(ImmutableList<ValidationError> Errors)
 {
     internal object? PartialValue { get; init; }
 
+    internal bool CanOverrideLastRule { get; init; } = true;
+
     public Failed(string propertyPath, string errorMessage, string? errorCode = null)
         : this([new ValidationError(propertyPath, errorMessage, errorCode)])
     {
@@ -19,6 +21,19 @@ public record Failed(ImmutableList<ValidationError> Errors)
                 static g => g.Select(static e => e.ErrorMessage).ToArray(),
                 StringComparer.Ordinal
             );
+
+    internal Failed SealRuleOverride() =>
+        CanOverrideLastRule ? this with { CanOverrideLastRule = false } : this;
+
+    internal Failed OverrideMessage(string errorMessage) =>
+        CanOverrideLastRule
+            ? this with { Errors = Errors.ConvertAll(e => e with { ErrorMessage = errorMessage }) }
+            : this;
+
+    internal Failed OverrideCode(string errorCode) =>
+        CanOverrideLastRule
+            ? this with { Errors = Errors.ConvertAll(e => e with { ErrorCode = errorCode }) }
+            : this;
 
     internal Failed WithPrefix(string prefix)
     {
@@ -40,7 +55,7 @@ public record Failed(ImmutableList<ValidationError> Errors)
     }
 
     internal Failed Merge(Failed other) =>
-        new(Errors.AddRange(other.Errors));
+        new(Errors.AddRange(other.Errors)) { CanOverrideLastRule = false };
 
     public virtual bool Equals(Failed? other) =>
         other is not null && EqualityComparer<ImmutableList<ValidationError>>.Default.Equals(Errors, other.Errors);

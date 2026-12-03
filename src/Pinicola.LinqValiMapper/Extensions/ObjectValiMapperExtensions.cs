@@ -205,6 +205,20 @@ public static class ObjectValiMapperExtensions
 
     extension<TSource>(ValueTask<ValiMapResult<TSource>> sourceTask)
     {
+        public async ValueTask<ValiMapResult<TSource>> WithMessage(string errorMessage) =>
+            await sourceTask switch
+            {
+                Mapped<TSource> mapped => mapped,
+                Failed failed => failed.OverrideMessage(errorMessage),
+            };
+
+        public async ValueTask<ValiMapResult<TSource>> WithCode(string errorCode) =>
+            await sourceTask switch
+            {
+                Mapped<TSource> mapped => mapped,
+                Failed failed => failed.OverrideCode(errorCode),
+            };
+
         public async ValueTask<ValiMapResult<TSource>> Must(
             Func<TSource, bool> predicate,
             string errorMessage = "The specified condition was not met."
@@ -213,7 +227,7 @@ public static class ObjectValiMapperExtensions
             {
                 Mapped<TSource> mapped when predicate(mapped.Value) => mapped,
                 Mapped<TSource> mapped => new Failed(mapped.PropertyPath, errorMessage),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         public async ValueTask<ValiMapResult<TSource>> Must(
@@ -225,7 +239,7 @@ public static class ObjectValiMapperExtensions
                 Mapped<TSource> mapped => await predicate(mapped.Value)
                     ? mapped
                     : new Failed(mapped.PropertyPath, errorMessage),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         [OverloadResolutionPriority(1)]
@@ -238,7 +252,7 @@ public static class ObjectValiMapperExtensions
                 Mapped<TSource> mapped => await predicate(mapped.Value)
                     ? mapped
                     : new Failed(mapped.PropertyPath, errorMessage),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         public async ValueTask<ValiMapResult<TSource>> Must(
@@ -251,7 +265,7 @@ public static class ObjectValiMapperExtensions
                 Mapped<TSource> mapped => await predicate(mapped.Value, cancellationToken)
                     ? mapped
                     : new Failed(mapped.PropertyPath, errorMessage),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         [OverloadResolutionPriority(1)]
@@ -265,7 +279,7 @@ public static class ObjectValiMapperExtensions
                 Mapped<TSource> mapped => await predicate(mapped.Value, cancellationToken)
                     ? mapped
                     : new Failed(mapped.PropertyPath, errorMessage),
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         public async ValueTask<ValiMapResult<TResult>> ValiMap<TResult>(Func<TSource, ValueTask<ValiMapResult<TResult>>> mapper) =>
@@ -276,7 +290,7 @@ public static class ObjectValiMapperExtensions
                     Mapped<TResult> innerMapped => innerMapped with { PropertyPath = mapped.PropertyPath },
                     Failed innerFailed => innerFailed.WithPrefix(mapped.PropertyPath),
                 },
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         public async ValueTask<ValiMapResult<TResult>> ValiMap<TResult>(
@@ -290,7 +304,7 @@ public static class ObjectValiMapperExtensions
                     Mapped<TResult> innerMapped => innerMapped with { PropertyPath = mapped.PropertyPath },
                     Failed innerFailed => innerFailed.WithPrefix(mapped.PropertyPath),
                 },
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
 
         public async ValueTask<ValiMapResult<TResult>> ValiMap<TResult>(
@@ -311,7 +325,7 @@ public static class ObjectValiMapperExtensions
                     Mapped<TResult> innerMapped => innerMapped with { PropertyPath = mapped.PropertyPath },
                     Failed innerFailed => innerFailed.WithPrefix(mapped.PropertyPath),
                 },
-                Failed failed => failed,
+                Failed failed => failed.SealRuleOverride(),
             };
     }
 }
