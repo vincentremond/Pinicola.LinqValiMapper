@@ -13,6 +13,31 @@ public static class StringValiMapperExtensions
         public async ValueTask<ValiMapResult<string>> NotWhiteSpace([CallerArgumentExpression(nameof(value))] string expression = "") =>
             await value.NotNull(expression).NotWhiteSpace();
 
+        public async ValueTask<ValiMapResult<string>> MinLength(
+            int minLength,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).MinLength(minLength);
+
+        public async ValueTask<ValiMapResult<string>> MaxLength(
+            int maxLength,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).MaxLength(maxLength);
+
+        public async ValueTask<ValiMapResult<string>> HasLength(
+            int exactLength,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Length(exactLength);
+
+        public async ValueTask<ValiMapResult<string>> HasLength(
+            int minLength,
+            int maxLength,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Length(minLength, maxLength);
+
         public async ValueTask<ValiMapResult<string>> Trimmed([CallerArgumentExpression(nameof(value))] string expression = "") =>
             await value.NotNull(expression).Trim();
 
@@ -36,6 +61,27 @@ public static class StringValiMapperExtensions
 
         public async ValueTask<ValiMapResult<string>> NotWhiteSpace() =>
             await value.Must(static s => !string.IsNullOrWhiteSpace(s), "Value cannot be empty or whitespace.");
+
+        public async ValueTask<ValiMapResult<string>> MinLength(int minLength) =>
+            await value.Must(s => s.Length >= minLength, $"Value must be at least {minLength} characters long.");
+
+        public async ValueTask<ValiMapResult<string>> MaxLength(int maxLength) =>
+            await value.Must(s => s.Length <= maxLength, $"Value must be at most {maxLength} characters long.");
+
+        public async ValueTask<ValiMapResult<string>> Length(int exactLength) =>
+            await value.Must(s => s.Length == exactLength, $"Value must be {exactLength} characters long.");
+
+        public async ValueTask<ValiMapResult<string>> Length(int minLength, int maxLength) =>
+            await value.Must(
+                s => s.Length >= minLength && s.Length <= maxLength,
+                $"Value length must be between {minLength} and {maxLength} characters."
+            );
+
+        public async ValueTask<ValiMapResult<string>> HasLength(int exactLength) =>
+            await value.Length(exactLength);
+
+        public async ValueTask<ValiMapResult<string>> HasLength(int minLength, int maxLength) =>
+            await value.Length(minLength, maxLength);
 
         public async ValueTask<ValiMapResult<string>> Trim() =>
             await value.Select(static s => s.Trim());

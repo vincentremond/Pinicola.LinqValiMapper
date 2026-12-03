@@ -179,7 +179,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 ### 2. Built-In Validation Rules
 - [ ] **Strings**:
   - [x] `NotWhiteSpace()`
-  - [ ] `Length(min, max)`, `Length(exact)`, `MinLength(min)`, `MaxLength(max)`
+  - [x] `Length(min, max)`, `Length(exact)` (and `HasLength(...)` directly on `string`), `MinLength(min)`, `MaxLength(max)`
   - [ ] `Matches(Regex)` and `Matches([StringSyntax(StringSyntaxAttribute.Regex)] string pattern)`
   - [ ] `EmailAddress()`, `StartsWith(...)`, `EndsWith(...)`, `Contains(...)`
 - [ ] **Numbers & Comparables (`INumber<T>` / `IComparable<T>`)**:

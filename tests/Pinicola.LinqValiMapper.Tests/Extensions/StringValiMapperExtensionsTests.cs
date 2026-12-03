@@ -162,4 +162,76 @@ public class StringValiMapperExtensionsTests
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().Equal(new ValidationError("FirstName", expectedMessage));
     }
+
+    [Test]
+    public async Task LengthMinMaxAndExact_WhenWithinBounds_ReturnsMapped()
+    {
+        // Arrange
+        var dto = new ProfileDto
+        {
+            FirstName = "Alice",
+            LastName = "Smith",
+            Bio = "OK",
+        };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.MinLength(3).MaxLength(10)
+            from lastName in dto.LastName.NotEmpty().Length(2, 10)
+            from bio in dto.Bio.MayBeNull(b => b.HasLength(2))
+            select new Profile(firstName, lastName, bio)
+        );
+
+        // Assert
+        actual.Should().BeValid(out var result);
+        result.Should().Be(new Profile("Alice", "Smith", "OK"));
+    }
+
+    [Test]
+    public async Task LengthRules_WhenViolated_AccumulateExpectedErrors()
+    {
+        // Arrange
+        var dto = new ProfileDto
+        {
+            FirstName = "Al",
+            LastName = "TooLongLastNameValue",
+            Bio = "ABC",
+        };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.MinLength(3)
+            from lastName in dto.LastName.MaxLength(10)
+            from bio in dto.Bio.MayBeNull(b => b.NotEmpty().Length(2))
+            select new Profile(firstName, lastName, bio)
+        );
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("FirstName", "Value must be at least 3 characters long."),
+            new ValidationError("LastName", "Value must be at most 10 characters long."),
+            new ValidationError("Bio", "Value must be 2 characters long.")
+        );
+    }
+
+    [Test]
+    public async Task HasLengthRange_WhenOutsideBounds_ReturnsFailed()
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = "A", LastName = "Smith" };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.HasLength(2, 5)
+            from lastName in dto.LastName
+            select new Profile(firstName, lastName, null)
+        );
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("FirstName", "Value length must be between 2 and 5 characters.")
+        );
+    }
 }
