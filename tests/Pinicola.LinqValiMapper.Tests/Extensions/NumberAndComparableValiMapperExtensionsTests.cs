@@ -121,4 +121,35 @@ public class NumberAndComparableValiMapperExtensionsTests
             new ValidationError("Duration", $"Value must be less than or equal to {maxDuration}.")
         );
     }
+
+    [TestCase(1, 5, true)]
+    [TestCase(10, 9, true)]
+    [TestCase(0, 1, false)]
+    [TestCase(11, 10, false)]
+    public async Task BetweenAndExclusiveBetween_ValidateBoundaries(int inclusiveValue, int exclusiveValue, bool expectedValid)
+    {
+        // Arrange
+        var dto = new ScheduleDto { Priority = inclusiveValue, Duration = TimeSpan.FromMinutes(exclusiveValue) };
+
+        // Act
+        var actual = await (
+            from priority in dto.Priority.Between(1, 10)
+            from duration in dto.Duration.ExclusiveBetween(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(10))
+            select (priority, duration)
+        );
+
+        // Assert
+        if (expectedValid)
+        {
+            actual.Should().BeValid(out _);
+        }
+        else
+        {
+            actual.Should().BeFailed(out var failed);
+            failed.Errors.Should().Equal(
+                new ValidationError("Priority", "Value must be between 1 and 10."),
+                new ValidationError("Duration", $"Value must be exclusively between {TimeSpan.FromMinutes(1)} and {TimeSpan.FromMinutes(10)}.")
+            );
+        }
+    }
 }
