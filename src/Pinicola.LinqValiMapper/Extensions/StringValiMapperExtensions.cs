@@ -12,6 +12,18 @@ public static class StringValiMapperExtensions
 
         public async ValueTask<ValiMapResult<string>> Trimmed([CallerArgumentExpression(nameof(value))] string expression = "") =>
             await value.NotNull(expression).Trim();
+
+        public async ValueTask<ValiMapResult<string?>> NullIfEmpty([CallerArgumentExpression(nameof(value))] string expression = "") =>
+            new Mapped<string?>(
+                string.IsNullOrEmpty(value) ? null : value,
+                PropertyPathHelper.FromExpression(expression)
+            );
+
+        public async ValueTask<ValiMapResult<string?>> NullIfWhiteSpace([CallerArgumentExpression(nameof(value))] string expression = "") =>
+            new Mapped<string?>(
+                string.IsNullOrWhiteSpace(value) ? null : value,
+                PropertyPathHelper.FromExpression(expression)
+            );
     }
 
     extension(ValueTask<ValiMapResult<string>> value)
@@ -24,5 +36,14 @@ public static class StringValiMapperExtensions
 
         public async ValueTask<ValiMapResult<string>> Trimmed() =>
             await value.Trim();
+    }
+
+    extension(ValueTask<ValiMapResult<string?>> value)
+    {
+        public async ValueTask<ValiMapResult<string?>> NullIfEmpty() =>
+            await value.Select(static s => string.IsNullOrEmpty(s) ? null : s);
+
+        public async ValueTask<ValiMapResult<string?>> NullIfWhiteSpace() =>
+            await value.Select(static s => string.IsNullOrWhiteSpace(s) ? null : s);
     }
 }

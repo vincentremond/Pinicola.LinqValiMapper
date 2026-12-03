@@ -80,4 +80,48 @@ public class StringValiMapperExtensionsTests
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().Equal(new ValidationError("FirstName", "Value cannot be empty."));
     }
+
+    [TestCase(null, null)]
+    [TestCase("", null)]
+    [TestCase("  ", "  ")]
+    [TestCase("hello", "hello")]
+    public async Task NullIfEmpty_NormalizesEmptyToNull(string? input, string? expected)
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = "Alice", LastName = "Smith", Bio = input };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.NotEmpty()
+            from lastName in dto.LastName
+            from bio in dto.Bio.NullIfEmpty()
+            select new Profile(firstName, lastName, bio)
+        );
+
+        // Assert
+        actual.Should().BeValid(out var result);
+        result.Bio.Should().Be(expected);
+    }
+
+    [TestCase(null, null)]
+    [TestCase("", null)]
+    [TestCase("   ", null)]
+    [TestCase("hello", "hello")]
+    public async Task NullIfWhiteSpace_NormalizesWhitespaceToNull(string? input, string? expected)
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = "Alice", LastName = "Smith", Bio = input };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.NotEmpty()
+            from lastName in dto.LastName
+            from bio in dto.Bio.MayBeNull().NullIfWhiteSpace()
+            select new Profile(firstName, lastName, bio)
+        );
+
+        // Assert
+        actual.Should().BeValid(out var result);
+        result.Bio.Should().Be(expected);
+    }
 }
