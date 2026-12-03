@@ -47,6 +47,12 @@ public static class ValiMapperServiceCollectionExtensions
                 lifetime
             ));
 
+            services.TryAdd(new ServiceDescriptor(
+                typeof(IValiMapperDispatcher),
+                typeof(ValiMapperDispatcher),
+                lifetime
+            ));
+
             var candidateTypes = includeInternalTypes
                 ? assembly.GetTypes()
                 : assembly.GetExportedTypes();
