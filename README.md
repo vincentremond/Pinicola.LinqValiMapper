@@ -200,7 +200,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 - [x] **Error codes & fluent overrides**:
   - [x] Optional `ErrorCode` on `ValidationError`
   - [x] `.WithMessage(...)` and `.WithCode(...)` modifiers on validation steps
-- [ ] **LINQ `where` clause support (`Where` extension)**: Cross-property validation directly in LINQ queries (`where startDate <= endDate`).
+- [x] **LINQ `where` clause support (`Where` extension)**: Cross-property validation directly in LINQ queries (`where startDate <= endDate`).
 
 ### 4. Dependency Injection, Dispatcher & Polymorphism
 - [ ] **DI assembly scanning (`Pinicola.LinqValiMapper.DependencyInjection` or built-in)**: `services.AddValiMappersFromAssemblyContaining<T>()` to register all `IValiMapper<,>`, `IValiMapperStrategy<,,>`, and open-generic `IValiMapperStrategyResolver<,,>`.

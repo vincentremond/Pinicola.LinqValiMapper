@@ -8,6 +8,13 @@ public static class ValiMapResultLinqExtensions
     extension(string? source)
     {
         [OverloadResolutionPriority(1)]
+        public async ValueTask<ValiMapResult<string>> Where(
+            Func<string, bool> predicate,
+            [CallerArgumentExpression(nameof(source))] string expression = ""
+        ) =>
+            await source.NotNull(expression).Where(predicate);
+
+        [OverloadResolutionPriority(1)]
         public async ValueTask<ValiMapResult<TResult>> Select<TResult>(
             Func<string, TResult> selector,
             [CallerArgumentExpression(nameof(source))] string expression = ""
@@ -37,6 +44,12 @@ public static class ValiMapResultLinqExtensions
 
     extension<TSource>(TSource? source) where TSource : class
     {
+        public async ValueTask<ValiMapResult<TSource>> Where(
+            Func<TSource, bool> predicate,
+            [CallerArgumentExpression(nameof(source))] string expression = ""
+        ) =>
+            await source.NotNull(expression).Where(predicate);
+
         public async ValueTask<ValiMapResult<TResult>> Select<TResult>(
             Func<TSource, TResult> selector,
             [CallerArgumentExpression(nameof(source))] string expression = ""
@@ -64,6 +77,17 @@ public static class ValiMapResultLinqExtensions
 
     extension<TSource>(ValueTask<ValiMapResult<TSource>> sourceTask)
     {
+        public async ValueTask<ValiMapResult<TSource>> Where(Func<TSource, bool> predicate) =>
+            await sourceTask switch
+            {
+                Mapped<TSource> mapped when predicate(mapped.Value) => mapped,
+                Mapped<TSource> mapped => new Failed(mapped.PropertyPath, "The specified condition was not met.")
+                {
+                    PartialValue = mapped.Value,
+                },
+                Failed failed => failed.SealRuleOverride(),
+            };
+
         public async ValueTask<ValiMapResult<TResult>> Select<TResult>(Func<TSource, TResult> selector) =>
             await sourceTask switch
             {

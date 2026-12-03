@@ -77,4 +77,48 @@ public class ErrorAndLinqWhereTests
             new ValidationError("Age", "Must be an adult.", "AGE_ADULT")
         );
     }
+
+    public class BookingDto
+    {
+        public string Title { get; set; } = null!;
+        public string StartDate { get; set; } = null!;
+        public string EndDate { get; set; } = null!;
+    }
+
+    public record Booking(string Title, DateOnly StartDate, DateOnly EndDate);
+
+    [Test]
+    public async Task LinqWhere_ValidatesCrossPropertyConstraintAndContinuesAccumulating()
+    {
+        // Arrange
+        var validDto = new BookingDto { Title = "Trip", StartDate = "2026-06-01", EndDate = "2026-06-10" };
+        var invalidDto = new BookingDto { Title = "", StartDate = "2026-06-10", EndDate = "2026-06-01" };
+
+        // Act
+        var validResult = await (
+            from startDate in validDto.StartDate.Parse<DateOnly>(System.Globalization.CultureInfo.InvariantCulture)
+            from endDate in validDto.EndDate.Parse<DateOnly>(System.Globalization.CultureInfo.InvariantCulture)
+            where startDate <= endDate
+            from title in validDto.Title.NotEmpty()
+            select new Booking(title, startDate, endDate)
+        );
+
+        var invalidResult = await (
+            from startDate in invalidDto.StartDate.Parse<DateOnly>(System.Globalization.CultureInfo.InvariantCulture)
+            from endDate in invalidDto.EndDate.Parse<DateOnly>(System.Globalization.CultureInfo.InvariantCulture)
+            where startDate <= endDate
+            from title in invalidDto.Title.NotEmpty()
+            select new Booking(title, startDate, endDate)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out var booking);
+        booking.Should().Be(new Booking("Trip", new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 10)));
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("", "The specified condition was not met."),
+            new ValidationError("Title", "Value cannot be empty.")
+        );
+    }
 }
