@@ -11,6 +11,15 @@ public record Failed(ImmutableList<ValidationError> Errors)
     {
     }
 
+    public IDictionary<string, string[]> ToDictionary() =>
+        Errors
+            .GroupBy(static e => e.PropertyPath, StringComparer.Ordinal)
+            .ToDictionary(
+                static g => g.Key,
+                static g => g.Select(static e => e.ErrorMessage).ToArray(),
+                StringComparer.Ordinal
+            );
+
     internal Failed WithPrefix(string prefix)
     {
         if (string.IsNullOrEmpty(prefix))

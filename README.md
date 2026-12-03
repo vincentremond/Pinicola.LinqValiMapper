@@ -196,7 +196,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
   - [x] `Unique()` and `UniqueBy(keySelector)` (reporting indexed duplicate paths such as `Lines[2].Sku`)
 
 ### 3. Error Output, Rule Modifiers & Cross-Property Validation
-- [ ] **`Failed.ToDictionary()`**: Produce `IDictionary<string, string[]>` ready for ASP.NET Core `TypedResults.ValidationProblem(...)`.
+- [x] **`Failed.ToDictionary()`**: Produce `IDictionary<string, string[]>` ready for ASP.NET Core `TypedResults.ValidationProblem(...)`.
 - [ ] **Error codes & fluent overrides**:
   - [ ] Optional `ErrorCode` on `ValidationError`
   - [ ] `.WithMessage(...)` and `.WithCode(...)` modifiers on validation steps
