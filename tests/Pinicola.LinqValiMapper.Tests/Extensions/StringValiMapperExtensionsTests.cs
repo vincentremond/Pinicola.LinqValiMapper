@@ -331,4 +331,22 @@ public class StringValiMapperExtensionsTests
             new ValidationError("", "Value must contain 'xyz'.")
         );
     }
+
+    [Test]
+    public async Task ChainedStringAliasExtensions_ValidateAndNormalize()
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = "  PRE-mid-SUF  ", LastName = "hello", Bio = "" };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.NotNull().Trimmed().HasLength(11).HasLength(5, 20).MustStartWith("PRE-").MustEndWith("-SUF").MustContain("-mid-")
+            from lastName in dto.LastName.MustContain("ell")
+            from bio in dto.Bio.MayBeNull().NullIfEmpty()
+            select new Profile(firstName, lastName, bio)
+        );
+
+        // Assert
+        actual.Should().BeValid().Which.Should().Be(new Profile("PRE-mid-SUF", "hello", null));
+    }
 }

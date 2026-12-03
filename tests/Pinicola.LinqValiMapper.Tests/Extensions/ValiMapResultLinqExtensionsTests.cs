@@ -120,4 +120,32 @@ public class ValiMapResultLinqExtensionsTests
             new ValidationError("Second", "Value cannot be empty.")
         );
     }
+
+    [Test]
+    public async Task BareStringAndClassWhereSelectAndSelectManyOverloads_ValidateCorrectly()
+    {
+        // Arrange
+        var dto = new FormDto
+        {
+            First = "Alpha",
+            Second = "Beta",
+            Box = new BoxDto { Label = "Tag" },
+        };
+
+        // Act
+        var bareStrSelect = await (from s in dto.First select s.ToUpperInvariant());
+        var bareStrWhere = await (from s in dto.First where s.Length == 5 select s);
+        var bareStrSelectMany = await (from s in dto.First from n in s.NotEmpty() select n);
+        var bareClassWhere = await (from b in dto.Box where b.Label == "Tag" select b.Label);
+        var bareClassSelectMany = await (from b in dto.Box from l in b.Label select l);
+        var bareClassSelectManyResult = await (from b in dto.Box from l in b.Label.NotEmpty() select l);
+
+        // Assert
+        bareStrSelect.Should().BeValid().Which.Should().Be("ALPHA");
+        bareStrWhere.Should().BeValid().Which.Should().Be("Alpha");
+        bareStrSelectMany.Should().BeValid().Which.Should().Be("Alpha");
+        bareClassWhere.Should().BeValid().Which.Should().Be("Tag");
+        bareClassSelectMany.Should().BeValid().Which.Should().Be("Tag");
+        bareClassSelectManyResult.Should().BeValid().Which.Should().Be("Tag");
+    }
 }

@@ -50,6 +50,7 @@ When making changes, **keep changes minimal**, ask clarifying questions whenever
 - `samples/Pinicola.LinqValiMapper.Samples.Api/` — Reference ASP.NET Core Web API sample (`Domain/`, `Dto/`, `Services/`, `ValiMappers/`, `CustomersController`, and `OrdersController`).
 - `tests/Pinicola.LinqValiMapper.TestUtils/` — Shared `AwesomeAssertions` helpers (`ValiMapResultAssertions` in `Pinicola.LinqValiMapper.TestUtils.AwesomeExtensions`).
 - `tests/Pinicola.LinqValiMapper.Tests/` — Self-contained NUnit + `AwesomeAssertions` unit test suite for core library features (`Extensions/`).
+- `tests/Pinicola.LinqValiMapper.Coverage.Tests/` — Automated `XPlat Code Coverage` verification ensuring `Pinicola.LinqValiMapper.Tests` maintains >= 95% line coverage on `Pinicola.LinqValiMapper`.
 - `tests/Pinicola.LinqValiMapper.AspNetCore.Tests/` — Self-contained unit and pipeline tests for `Pinicola.LinqValiMapper.AspNetCore`.
 - `tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/` — Self-contained unit tests for `Pinicola.LinqValiMapper.DependencyInjection`.
 - `tests/Pinicola.LinqValiMapper.Samples.Api.Tests/` — End-to-end mapper and `Microsoft.AspNetCore.Mvc.Testing` (`WebApplicationFactory<Program>`) integration tests for `Pinicola.LinqValiMapper.Samples.Api`.

@@ -17,6 +17,7 @@
   <Folder Name="/3-tests/">
     <Project Path="tests/Pinicola.LinqValiMapper.AspNetCore.Tests/Pinicola.LinqValiMapper.AspNetCore.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Benchmarks/Pinicola.LinqValiMapper.Benchmarks.csproj" />
+    <Project Path="tests/Pinicola.LinqValiMapper.Coverage.Tests/Pinicola.LinqValiMapper.Coverage.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/Pinicola.LinqValiMapper.DependencyInjection.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Samples.Api.Tests/Pinicola.LinqValiMapper.Samples.Api.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Tests/Pinicola.LinqValiMapper.Tests.csproj" />

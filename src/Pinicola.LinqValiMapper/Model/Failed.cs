@@ -58,8 +58,16 @@ public record Failed(ImmutableList<ValidationError> Errors)
         new(Errors.AddRange(other.Errors)) { CanOverrideLastRule = false };
 
     public virtual bool Equals(Failed? other) =>
-        other is not null && EqualityComparer<ImmutableList<ValidationError>>.Default.Equals(Errors, other.Errors);
+        other is not null && Errors.SequenceEqual(other.Errors);
 
-    public override int GetHashCode() =>
-        EqualityComparer<ImmutableList<ValidationError>>.Default.GetHashCode(Errors);
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var error in Errors)
+        {
+            hash.Add(error);
+        }
+
+        return hash.ToHashCode();
+    }
 }

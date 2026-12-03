@@ -186,4 +186,31 @@ public class NumberAndComparableValiMapperExtensionsTests
             );
         }
     }
+
+    [Test]
+    public async Task NullableStructAndChainedNumericComparableOverloads_ValidateCorrectly()
+    {
+        // Arrange
+        int? nullablePositive = 5;
+        decimal? nullableAmount = 12.34m;
+        int? nullableBound = 5;
+
+        // Act
+        var validChained = await (
+            from pos in nullablePositive.Positive().GreaterThan(1).GreaterThanOrEqualTo(5).LessThan(10).LessThanOrEqualTo(5).Between(1, 5).ExclusiveBetween(4, 6)
+            from nonNeg in 0.NonNegative()
+            from chainedPos in "7".Parse<int>().Positive().NonNegative()
+            from amount in nullableAmount.PrecisionScale(5, 2)
+            from chainedAmount in "99.95".Parse<decimal>(System.Globalization.CultureInfo.InvariantCulture).PrecisionScale(5, 2)
+            from nb in nullableBound.GreaterThan(1)
+            from nbGe in nullableBound.GreaterThanOrEqualTo(5)
+            from nbLe in nullableBound.LessThanOrEqualTo(5)
+            from nbBet in nullableBound.Between(1, 5)
+            from nbEx in nullableBound.ExclusiveBetween(4, 6)
+            select (pos, nonNeg, chainedPos, amount, chainedAmount, nb, nbGe, nbLe, nbBet, nbEx)
+        );
+
+        // Assert
+        validChained.Should().BeValid(out _);
+    }
 }

@@ -164,4 +164,26 @@ public class EnumGuidAndSetValiMapperExtensionsTests
             new ValidationError("Retries", "Value must not equal '13'.")
         );
     }
+
+    [Test]
+    public async Task StructAndChainedEqualityOverloads_ValidateExpectedValues()
+    {
+        // Arrange
+        int? optionalCode = 10;
+
+        // Act
+        var valid = await (
+            from directEq in 10.Equal(10)
+            from directOneOf in 10.OneOf([10, 20])
+            from nullableEq in optionalCode.Equal(10)
+            from nullableNe in optionalCode.NotEqual(99)
+            from nullableOneOf in optionalCode.OneOf([10, 20])
+            from chainedNe in "10".Parse<int>().NotEqual(99)
+            from chainedStr in "eur".NotEmpty().OneOf(["EUR", "USD"], StringComparer.OrdinalIgnoreCase)
+            select (directEq, directOneOf, nullableEq, nullableNe, nullableOneOf, chainedNe, chainedStr)
+        );
+
+        // Assert
+        valid.Should().BeValid(out _);
+    }
 }

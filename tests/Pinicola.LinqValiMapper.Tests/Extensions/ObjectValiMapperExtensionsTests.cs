@@ -35,6 +35,15 @@ public class ObjectValiMapperExtensionsTests
             select new Leaf(name);
     }
 
+    private sealed class ExactCodeStrategy : IValiMapperStrategy<string, string, Leaf>
+    {
+        public bool CanHandle(string discriminator) => discriminator == "DEFAULT";
+
+        public ValueTask<ValiMapResult<Leaf>> ValiMap(string source, CancellationToken cancellationToken) =>
+            from s in source.NotEmpty()
+            select new Leaf(s);
+    }
+
     [Test]
     public async Task NotNull_ForReferenceAndNullableStruct_UnwrapsOrFailsWithPropertyPath()
     {
@@ -90,11 +99,24 @@ public class ObjectValiMapperExtensionsTests
                 return s.Length > 0;
             }, cts.Token);
 
+        var directTaskMust = await dto.Code.Must(static s => Task.FromResult(s == "VALID"));
+        var directValueTaskMust = await dto.Code.Must(static s => ValueTask.FromResult(s == "VALID"));
+        var directTaskCtMust = await dto.Code.Must(static (s, _) => Task.FromResult(s == "VALID"), cts.Token);
         var failedResult = await dto.Code.Must(static (_, _) => ValueTask.FromResult(false), cts.Token, "Async check failed.");
+        var shortCircuitedAsyncMusts = await ((string?)null)
+            .NotNull()
+            .Must(static _ => Task.FromResult(true))
+            .Must(static _ => ValueTask.FromResult(true))
+            .Must(static (_, _) => Task.FromResult(true), cts.Token)
+            .Must(static (_, _) => ValueTask.FromResult(true), cts.Token);
 
         // Assert
         validResult.Should().BeValid().Which.Should().Be("VALID");
+        directTaskMust.Should().BeValid();
+        directValueTaskMust.Should().BeValid();
+        directTaskCtMust.Should().BeValid();
         failedResult.Should().HaveErrorFor("Code", "Async check failed.");
+        shortCircuitedAsyncMusts.Should().BeFailed();
     }
 
     [Test]
@@ -102,28 +124,59 @@ public class ObjectValiMapperExtensionsTests
     {
         // Arrange
         var leafMapper = new LeafValiMapper();
+        var resolver = new ValiMapperStrategyResolver<string, string, Leaf>([new ExactCodeStrategy()]);
+        var validDto = new ParentDto
+        {
+            Code = "OK",
+            Child = new ChildDto { Leaf = new LeafDto { Name = "Pine" } },
+        };
         var invalidLeafDto = new ParentDto
         {
-            Child = new ChildDto
-            {
-                Leaf = new LeafDto { Name = "" },
-            },
+            Code = "",
+            Child = new ChildDto { Leaf = new LeafDto { Name = "" } },
         };
         var nullChildDto = new ParentDto { Child = null };
 
         // Act
+        var validSimpleDelegate = await validDto.Child.ValiMap(child =>
+            from leaf in child.Leaf.NotNull().ValiMap(l => from n in l.Name.NotEmpty() select new Leaf(n))
+            select new Child(leaf)
+        );
+
         var deepFailure = await invalidLeafDto.Child.ValiMap(
             (child, ct) => from leaf in child.Leaf.ValiMap(leafMapper, ct) select new Child(leaf),
             CancellationToken.None
         );
 
-        var nullParentFailure = await nullChildDto.Child.ValiMap(
-            (child, ct) => from leaf in child.Leaf.ValiMap(leafMapper, ct) select new Child(leaf),
-            CancellationToken.None
-        );
+        var nullParentFailure = await nullChildDto.Child
+            .NotNull()
+            .ValiMap(child => from leaf in child.Leaf.ValiMap(leafMapper, CancellationToken.None) select new Child(leaf));
+
+        var shortCircuitedStrategy = await invalidLeafDto.Code
+            .NotEmpty()
+            .ValiMap(resolver, "DEFAULT", CancellationToken.None);
 
         // Assert
+        validSimpleDelegate.Should().BeValid().Which.Should().Be(new Child(new Leaf("Pine")));
         deepFailure.Should().HaveErrorFor("Child.Leaf.Name", "Value cannot be empty.");
         nullParentFailure.Should().HaveErrorFor("Child", "Value cannot be null.");
+        shortCircuitedStrategy.Should().HaveErrorFor("Code", "Value cannot be empty.");
+    }
+
+    [Test]
+    public async Task ReferenceNotEqualAndFailedValueEquality_BehaveExpectedly()
+    {
+        // Arrange
+        var dto = new ParentDto { Code = "FORBIDDEN" };
+        var f1 = new Failed("Code", "Bad");
+        var f2 = new Failed("Code", "Bad");
+
+        // Act
+        var notEqualFailure = await dto.Code.NotEqual("FORBIDDEN");
+
+        // Assert
+        notEqualFailure.Should().HaveErrorFor("Code", "Value must not equal 'FORBIDDEN'.");
+        f1.Should().Be(f2);
+        f1.GetHashCode().Should().Be(f2.GetHashCode());
     }
 }

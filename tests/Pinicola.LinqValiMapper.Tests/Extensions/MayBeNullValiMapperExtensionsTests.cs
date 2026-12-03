@@ -33,6 +33,25 @@ public class MayBeNullValiMapperExtensionsTests
             select new Note(text);
     }
 
+    public sealed class DateOnlyValiMapper : IValiMapper<string, DateOnly>
+    {
+        public ValueTask<ValiMapResult<DateOnly>> ValiMap(string source, CancellationToken cancellationToken) =>
+            source.Parse<DateOnly>(CultureInfo.InvariantCulture);
+    }
+
+    public sealed class PositiveIntValiMapper : IValiMapper<int, int>
+    {
+        public ValueTask<ValiMapResult<int>> ValiMap(int source, CancellationToken cancellationToken) =>
+            source.Positive();
+    }
+
+    public sealed class IntToNoteValiMapper : IValiMapper<int, Note>
+    {
+        public ValueTask<ValiMapResult<Note>> ValiMap(int source, CancellationToken cancellationToken) =>
+            from n in source.Positive()
+            select new Note($"#{n}");
+    }
+
     private static ValueTask<ValiMapResult<Contact>> MapContact(ContactDto dto, CancellationToken ct) =>
         from nickname in dto.Nickname.MayBeNull(n => n.Trimmed().NotEmpty())
         from birthDate in dto.BirthDate.MayBeNull(b => b.Parse<DateOnly>(CultureInfo.InvariantCulture))
@@ -97,5 +116,51 @@ public class MayBeNullValiMapperExtensionsTests
             new ValidationError("LuckyNumber", "Value must be positive."),
             new ValidationError("Note.Text", "Value cannot be empty.")
         );
+    }
+
+    [Test]
+    public async Task CrossKindAndMapperMayBeNullOverloads_HandleNullValidAndInvalidInputs()
+    {
+        // Arrange
+        var ct = CancellationToken.None;
+        var nullDto = new ContactDto();
+        var validDto = new ContactDto { BirthDate = "2020-01-02", LuckyNumber = 9 };
+        var invalidDto = new ContactDto { BirthDate = "nope", LuckyNumber = -2 };
+
+        // Act: null inputs across all overloads
+        var bareNullableStruct = await nullDto.LuckyNumber.MayBeNull();
+        var classToStructMapperNull = await nullDto.BirthDate.MayBeNull(new DateOnlyValiMapper(), ct);
+        var structToStructMapperNull = await nullDto.LuckyNumber.MayBeNull(new PositiveIntValiMapper(), ct);
+        var structToClassLambdaNull = await nullDto.LuckyNumber.MayBeNull(n => from v in n.Positive() select new Note($"#{v}"));
+        var structToClassMapperNull = await nullDto.LuckyNumber.MayBeNull(new IntToNoteValiMapper(), ct);
+
+        // Act: valid inputs
+        var classToStructMapperValid = await validDto.BirthDate.MayBeNull(new DateOnlyValiMapper(), ct);
+        var structToStructMapperValid = await validDto.LuckyNumber.MayBeNull(new PositiveIntValiMapper(), ct);
+        var structToClassLambdaValid = await validDto.LuckyNumber.MayBeNull(n => from v in n.Positive() select new Note($"#{v}"));
+        var structToClassMapperValid = await validDto.LuckyNumber.MayBeNull(new IntToNoteValiMapper(), ct);
+
+        // Act: invalid inputs
+        var classToStructMapperInvalid = await invalidDto.BirthDate.MayBeNull(new DateOnlyValiMapper(), ct);
+        var structToStructMapperInvalid = await invalidDto.LuckyNumber.MayBeNull(new PositiveIntValiMapper(), ct);
+        var structToClassLambdaInvalid = await invalidDto.LuckyNumber.MayBeNull(n => from v in n.Positive() select new Note($"#{v}"));
+        var structToClassMapperInvalid = await invalidDto.LuckyNumber.MayBeNull(new IntToNoteValiMapper(), ct);
+
+        // Assert
+        bareNullableStruct.Should().BeValid().Which.Should().BeNull();
+        classToStructMapperNull.Should().BeValid().Which.Should().BeNull();
+        structToStructMapperNull.Should().BeValid().Which.Should().BeNull();
+        structToClassLambdaNull.Should().BeValid().Which.Should().BeNull();
+        structToClassMapperNull.Should().BeValid().Which.Should().BeNull();
+
+        classToStructMapperValid.Should().BeValid().Which.Should().Be(new DateOnly(2020, 1, 2));
+        structToStructMapperValid.Should().BeValid().Which.Should().Be(9);
+        structToClassLambdaValid.Should().BeValid().Which.Should().Be(new Note("#9"));
+        structToClassMapperValid.Should().BeValid().Which.Should().Be(new Note("#9"));
+
+        classToStructMapperInvalid.Should().HaveErrorFor("BirthDate", "Value is not a valid DateOnly.");
+        structToStructMapperInvalid.Should().HaveErrorFor("LuckyNumber", "Value must be positive.");
+        structToClassLambdaInvalid.Should().HaveErrorFor("LuckyNumber", "Value must be positive.");
+        structToClassMapperInvalid.Should().HaveErrorFor("LuckyNumber", "Value must be positive.");
     }
 }

@@ -214,5 +214,5 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 
 - [ ] Warning as error
 - [ ] Convention tests
-- [ ] Coverage
+- [x] Coverage
 - [x] AspNetCore
