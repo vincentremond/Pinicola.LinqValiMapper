@@ -47,7 +47,7 @@ When making changes, **keep changes minimal**, ask clarifying questions whenever
 - `src/Pinicola.LinqValiMapper/` — Core dependency-free library (`IValiMapper`, strategy/dispatcher/polymorphic mappers, `Model/`, `Extensions/`).
 - `src/Pinicola.LinqValiMapper.AspNetCore/` — Manual ASP.NET Core validation helpers for Minimal APIs (`ToValidationProblem`, `ToResult`) and MVC `ModelStateDictionary` (`AddToModelState`, `TryGetMapped`).
 - `src/Pinicola.LinqValiMapper.DependencyInjection/` — `IServiceCollection` assembly-scanning extensions (`AddValiMappersFromAssemblyContaining<T>()`).
-- `samples/Pinicola.LinqValiMapper.Samples.Api/` — Reference ASP.NET Core Web API sample (`Domain/`, `Dto/`, `Services/`, `ValiMappers/`, `CustomersController`, and `OrdersController`).
+- `samples/Pinicola.LinqValiMapper.Samples.Api/` — Reference ASP.NET Core Web API sample (`Domain/`, `Dto/`, `Services/`, `ValiMappers/`, `Controllers/`, and Minimal API `Endpoints/`).
 - `tests/Pinicola.LinqValiMapper.TestUtils/` — Shared `AwesomeAssertions` helpers (`ValiMapResultAssertions` in `Pinicola.LinqValiMapper.TestUtils.AwesomeExtensions`).
 - `tests/Pinicola.LinqValiMapper.Tests/` — Self-contained NUnit + `AwesomeAssertions` unit test suite for core library features (`Extensions/`).
 - `tests/Pinicola.LinqValiMapper.Coverage.Tests/` — Automated `XPlat Code Coverage` verification ensuring `Pinicola.LinqValiMapper.Tests` maintains >= 95% line coverage on `Pinicola.LinqValiMapper`.
