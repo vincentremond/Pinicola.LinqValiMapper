@@ -170,7 +170,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 ## Roadmap
 
 ### 1. Value Parsing, Normalization & Optional Rules
-- [ ] **Generic `.Parse<T>()` via `IParsable<T>`**: Validate and map `string` into `Guid`, `DateOnly`, `DateTimeOffset`, `TimeSpan`, `decimal`, `int`, `Uri`, or custom `IParsable<T>` domain value objects (`dto.BirthDate.Parse<DateOnly>()`).
+- [x] **Generic `.Parse<T>()` via `IParsable<T>`**: Validate and map `string` into `Guid`, `DateOnly`, `DateTimeOffset`, `TimeSpan`, `decimal`, `int`, `Uri`, or custom `IParsable<T>` domain value objects (`dto.BirthDate.Parse<DateOnly>()`).
 - [ ] **String normalization pre-transforms**:
   - [ ] `.Trim()` (`dto.FirstName.Trim().NotEmpty()`)
   - [ ] `.NullIfWhiteSpace()` / `.NullIfEmpty()` for optional strings (`ValiMapResult<string?>`)
