@@ -208,4 +208,4 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 - [x] **Polymorphic subtype mapping**: Runtime type dispatch for abstract/derived DTO hierarchies (`PaymentDto` -> `CardPaymentDto` / `SepaPaymentDto`).
 
 ### 5. Testing Ergonomics
-- [ ] **Richer test assertions**: Fluent helpers on `ValiMapResultAssertions` (e.g. `AndWhichConstraint` chaining, `.HaveErrorFor("Address.ZipCode")`).
+- [x] **Richer test assertions**: Fluent helpers on `ValiMapResultAssertions` (e.g. `AndWhichConstraint` chaining, `.HaveErrorFor("Address.ZipCode")`).
