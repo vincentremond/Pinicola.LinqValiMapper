@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit.Analyzers" />
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\Pinicola.LinqValiMapper.Samples\Pinicola.LinqValiMapper.Samples.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper.AspNetCore\Pinicola.LinqValiMapper.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper.DependencyInjection\Pinicola.LinqValiMapper.DependencyInjection.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.LinqValiMapper\Pinicola.LinqValiMapper.csproj" />
+  </ItemGroup>
+
+</Project>

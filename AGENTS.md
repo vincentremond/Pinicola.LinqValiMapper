@@ -45,9 +45,11 @@ When making changes, **keep changes minimal**, ask clarifying questions whenever
 ## Repository Structure
 
 - `src/Pinicola.LinqValiMapper/` — Core dependency-free library (`IValiMapper`, strategy/dispatcher/polymorphic mappers, `Model/`, `Extensions/`).
+- `src/Pinicola.LinqValiMapper.AspNetCore/` — Manual ASP.NET Core validation helpers for Minimal APIs (`ToValidationProblem`, `ToResult`) and MVC `ModelStateDictionary` (`AddToModelState`, `TryGetMapped`).
 - `src/Pinicola.LinqValiMapper.DependencyInjection/` — `IServiceCollection` assembly-scanning extensions (`AddValiMappersFromAssemblyContaining<T>()`).
 - `samples/Pinicola.LinqValiMapper.Samples/` — Reference sample domain, DTOs, services, and mappers (`Pinicola.LinqValiMapper.Samples.Basic`, `Pinicola.LinqValiMapper.Samples.Collections`).
 - `tests/Pinicola.LinqValiMapper.Tests/` — NUnit + `AwesomeAssertions` unit test suite for core library features (`Extensions/`, and custom `ValiMapResultAssertions` in `AwesomeExtensions/`).
+- `tests/Pinicola.LinqValiMapper.AspNetCore.Tests/` — Unit and pipeline tests for `Pinicola.LinqValiMapper.AspNetCore`.
 - `tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/` — Unit tests for `Pinicola.LinqValiMapper.DependencyInjection`.
 - `tests/Pinicola.LinqValiMapper.Samples.Tests/` — End-to-end tests exercising `Pinicola.LinqValiMapper.Samples`.
 - `tests/Pinicola.LinqValiMapper.Benchmarks/` — BenchmarkDotNet suite comparing `CompilerAsync` (`/p:UseRuntimeAsync=false`) vs `RuntimeAsync` (`/p:UseRuntimeAsync=true`) with `MemoryDiagnoser`.

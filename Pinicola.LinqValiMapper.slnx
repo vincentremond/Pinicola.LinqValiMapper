@@ -8,12 +8,14 @@
   </Folder>
   <Folder Name="/1-src/">
     <Project Path="src/Pinicola.LinqValiMapper/Pinicola.LinqValiMapper.csproj" />
+    <Project Path="src/Pinicola.LinqValiMapper.AspNetCore/Pinicola.LinqValiMapper.AspNetCore.csproj" />
     <Project Path="src/Pinicola.LinqValiMapper.DependencyInjection/Pinicola.LinqValiMapper.DependencyInjection.csproj" />
   </Folder>
   <Folder Name="/2-samples/">
     <Project Path="samples/Pinicola.LinqValiMapper.Samples/Pinicola.LinqValiMapper.Samples.csproj" />
   </Folder>
   <Folder Name="/3-tests/">
+    <Project Path="tests/Pinicola.LinqValiMapper.AspNetCore.Tests/Pinicola.LinqValiMapper.AspNetCore.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Benchmarks/Pinicola.LinqValiMapper.Benchmarks.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/Pinicola.LinqValiMapper.DependencyInjection.Tests.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Samples.Tests/Pinicola.LinqValiMapper.Samples.Tests.csproj" />

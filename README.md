@@ -147,6 +147,40 @@ switch (result)
 
 ---
 
+## ASP.NET Core Integration (`Pinicola.LinqValiMapper.AspNetCore`)
+
+Following FluentValidation's manual validation pattern, inject `IValiMapper<TIn, TOut>` into your Minimal API endpoints or MVC controllers and map validation failures to standard RFC problem details or `ModelState`:
+
+### Minimal APIs
+
+```csharp
+app.MapPost("/customers", (
+    CreateCustomerDto dto,
+    IValiMapper<CreateCustomerDto, CreateCustomer> mapper,
+    CancellationToken ct) =>
+    mapper.ValiMap(dto, ct).ToResult(customer =>
+        TypedResults.Created($"/customers/{customer.LastName}", customer)
+    ));
+```
+
+### MVC Controllers
+
+```csharp
+[HttpPost]
+public async Task<IActionResult> Create(CreateCustomerDto dto, CancellationToken ct)
+{
+    var result = await _mapper.ValiMap(dto, ct);
+    if (!result.TryGetMapped(out var customer, ModelState))
+    {
+        return ValidationProblem(ModelState);
+    }
+
+    return Ok(customer);
+}
+```
+
+---
+
 ## Building, Testing & Benchmarking
 
 Requires **.NET 11 SDK** (`net11.0`).
@@ -172,4 +206,4 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 - [ ] Warning as error
 - [ ] Convention tests
 - [ ] Coverage
-- [ ] AspNetCore
+- [x] AspNetCore
