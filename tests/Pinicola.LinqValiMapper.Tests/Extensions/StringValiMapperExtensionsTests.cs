@@ -267,4 +267,68 @@ public class StringValiMapperExtensionsTests
             new ValidationError("LastName", "Value must match pattern '^[a-z]+$'.")
         );
     }
+
+    [TestCase("alice@example.com", true)]
+    [TestCase("user.name+tag@sub.domain.org", true)]
+    [TestCase("", false)]
+    [TestCase("plainaddress", false)]
+    [TestCase("@missinglocal.com", false)]
+    [TestCase("missingdomain@", false)]
+    [TestCase("two@@signs.com", false)]
+    public async Task EmailAddress_ValidatesFormat(string email, bool expectedValid)
+    {
+        // Arrange
+        var dto = new ProfileDto { FirstName = email, LastName = "Smith" };
+
+        // Act
+        var actual = await (
+            from firstName in dto.FirstName.EmailAddress()
+            from lastName in dto.LastName
+            select new Profile(firstName, lastName, null)
+        );
+
+        // Assert
+        if (expectedValid)
+        {
+            actual.Should().BeValid(out var result);
+            result.FirstName.Should().Be(email);
+        }
+        else
+        {
+            actual.Should().BeFailed(out var failed);
+            failed.Errors.Should().Equal(new ValidationError("FirstName", "Value is not a valid email address."));
+        }
+    }
+
+    [Test]
+    public async Task StartsWithEndsWithAndContains_ValidateSubstrings()
+    {
+        // Arrange
+        var validDto = new ProfileDto { FirstName = "PRE-mid-SUF", LastName = "hello-world" };
+        var invalidDto = new ProfileDto { FirstName = "wrong", LastName = "nope" };
+
+        // Act
+        var validResult = await (
+            from firstName in validDto.FirstName.MustStartWith("PRE-").EndsWith("-SUF").Contains("-mid-")
+            from lastName in validDto.LastName.NotEmpty().StartsWith("HELLO-", StringComparison.OrdinalIgnoreCase).Contains("WORLD", StringComparison.OrdinalIgnoreCase)
+            select new Profile(firstName, lastName, null)
+        );
+
+        var invalidResult = await (
+            from firstName in invalidDto.FirstName.MustStartWith("PRE-")
+            from lastName in invalidDto.LastName.MustEndWith("-SUF")
+            from bio in "abc".NotEmpty().Contains("xyz")
+            select new Profile(firstName, lastName, bio)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out _);
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("FirstName", "Value must start with 'PRE-'."),
+            new ValidationError("LastName", "Value must end with '-SUF'."),
+            new ValidationError("", "Value must contain 'xyz'.")
+        );
+    }
 }

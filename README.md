@@ -177,11 +177,11 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 - [x] **Chainable `.MayBeNull(...)` for optional fields**: Validate and map only when non-null (`dto.Nickname.MayBeNull(n => n.NotEmpty().MaxLength(30))`, `dto.SecondaryAddress.MayBeNull(addressMapper, ct)`).
 
 ### 2. Built-In Validation Rules
-- [ ] **Strings**:
+- [x] **Strings**:
   - [x] `NotWhiteSpace()`
   - [x] `Length(min, max)`, `Length(exact)` (and `HasLength(...)` directly on `string`), `MinLength(min)`, `MaxLength(max)`
   - [x] `Matches(Regex)` and `Matches([StringSyntax(StringSyntaxAttribute.Regex)] string pattern)`
-  - [ ] `EmailAddress()`, `StartsWith(...)`, `EndsWith(...)`, `Contains(...)`
+  - [x] `EmailAddress()`, `StartsWith(...)` (`MustStartWith(...)`), `EndsWith(...)` (`MustEndWith(...)`), `Contains(...)` (`MustContain(...)`)
 - [ ] **Numbers & Comparables (`INumber<T>` / `IComparable<T>`)**:
   - [ ] Generalize `Positive()` across `INumber<T>` (`int`, `long`, `decimal`, `double`, etc.) and add `NonNegative()` (`>= 0`)
   - [ ] `GreaterThan(v)`, `GreaterThanOrEqualTo(v)`, `LessThan(v)`, `LessThanOrEqualTo(v)` (including `DateOnly`, `DateTimeOffset`, `TimeSpan`)
