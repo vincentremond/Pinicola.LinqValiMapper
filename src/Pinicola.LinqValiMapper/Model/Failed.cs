@@ -6,8 +6,8 @@ public record Failed(ImmutableList<ValidationError> Errors)
 {
     internal object? PartialValue { get; init; }
 
-    public Failed(string propertyPath, string errorMessage)
-        : this([new ValidationError(propertyPath, errorMessage)])
+    public Failed(string propertyPath, string errorMessage, string? errorCode = null)
+        : this([new ValidationError(propertyPath, errorMessage, errorCode)])
     {
     }
 

@@ -26,4 +26,20 @@ public class ErrorAndLinqWhereTests
         dictionary["FirstName"].Should().Equal("Value cannot be empty.");
         dictionary["Address.ZipCode"].Should().Equal("Invalid zip code.", "Zip code is blocked.");
     }
+
+    [Test]
+    public void ValidationError_SupportsOptionalErrorCodeAndPreservesAcrossPrefix()
+    {
+        // Arrange
+        var inner = new Failed("ZipCode", "Invalid zip code.", "ZIP_INVALID");
+
+        // Act
+        var outer = new ValidationError("FirstName", "Required.");
+        var prefixed = inner.ToDictionary();
+
+        // Assert
+        outer.ErrorCode.Should().BeNull();
+        inner.Errors.Should().Equal(new ValidationError("ZipCode", "Invalid zip code.", "ZIP_INVALID"));
+        prefixed["ZipCode"].Should().Equal("Invalid zip code.");
+    }
 }
