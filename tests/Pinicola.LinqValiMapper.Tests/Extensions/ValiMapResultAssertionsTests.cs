@@ -1,6 +1,6 @@
 using AwesomeAssertions;
 using Pinicola.LinqValiMapper.Model;
-using Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
+using Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
 
 namespace Pinicola.LinqValiMapper.Tests.Extensions;
 

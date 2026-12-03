@@ -5,7 +5,7 @@ using Pinicola.LinqValiMapper.Samples.Basic.Domain;
 using Pinicola.LinqValiMapper.Samples.Basic.Dto;
 using Pinicola.LinqValiMapper.Samples.Basic.Services;
 using Pinicola.LinqValiMapper.Samples.Basic.ZipCodes;
-using Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
+using Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
 
 namespace Pinicola.LinqValiMapper.Tests.Basic;
 

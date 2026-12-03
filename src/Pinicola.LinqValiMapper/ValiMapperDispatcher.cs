@@ -1,4 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
 using Pinicola.LinqValiMapper.Model;
 
 namespace Pinicola.LinqValiMapper;
@@ -12,7 +11,7 @@ public class ValiMapperDispatcher(IServiceProvider serviceProvider) : IValiMappe
             return new Failed(string.Empty, "Value cannot be null.");
         }
 
-        var mapper = serviceProvider.GetRequiredService<IValiMapper<TIn, TOut>>();
+        var mapper = GetRequired<IValiMapper<TIn, TOut>>();
         return await mapper.ValiMap(source, cancellationToken);
     }
 
@@ -27,7 +26,12 @@ public class ValiMapperDispatcher(IServiceProvider serviceProvider) : IValiMappe
             return new Failed(string.Empty, "Value cannot be null.");
         }
 
-        var resolver = serviceProvider.GetRequiredService<IValiMapperStrategyResolver<TDiscriminator, TIn, TOut>>();
+        var resolver = GetRequired<IValiMapperStrategyResolver<TDiscriminator, TIn, TOut>>();
         return await resolver.ValiMap(discriminator, source, cancellationToken);
     }
+
+    private TService GetRequired<TService>() where TService : notnull =>
+        serviceProvider.GetService(typeof(TService)) is TService service
+            ? service
+            : throw new InvalidOperationException($"No service for type '{typeof(TService)}' has been registered.");
 }

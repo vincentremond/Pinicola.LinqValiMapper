@@ -3,7 +3,7 @@ using AwesomeAssertions.Execution;
 using AwesomeAssertions.Primitives;
 using Pinicola.LinqValiMapper.Model;
 
-namespace Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
+namespace Pinicola.LinqValiMapper.Tests.AwesomeExtensions;
 
 public static class ValiMapResultAssertionExtensions
 {

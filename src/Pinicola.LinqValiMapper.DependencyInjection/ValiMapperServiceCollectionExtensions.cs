@@ -1,8 +1,8 @@
 using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Pinicola.LinqValiMapper;
 
-namespace Microsoft.Extensions.DependencyInjection;
+namespace Pinicola.LinqValiMapper.DependencyInjection;
 
 public static class ValiMapperServiceCollectionExtensions
 {

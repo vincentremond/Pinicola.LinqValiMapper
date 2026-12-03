@@ -44,9 +44,11 @@ When making changes, **keep changes minimal**, ask clarifying questions whenever
 
 ## Repository Structure
 
-- `src/Pinicola.LinqValiMapper/` — Core library (`IValiMapper`, strategy interfaces/resolver, `Model/`, `Extensions/`).
+- `src/Pinicola.LinqValiMapper/` — Core dependency-free library (`IValiMapper`, strategy/dispatcher/polymorphic mappers, `Model/`, `Extensions/`).
+- `src/Pinicola.LinqValiMapper.DependencyInjection/` — `IServiceCollection` assembly-scanning extensions (`AddValiMappersFromAssemblyContaining<T>()`).
 - `samples/Pinicola.LinqValiMapper.Samples/` — Reference sample domain, DTOs, services, and mappers (`Pinicola.LinqValiMapper.Samples.Basic`).
-- `tests/Pinicola.LinqValiMapper.Tests/` — NUnit + `AwesomeAssertions` test suite (`Basic/`, `Collections/`, and custom `ValiMapResultAssertions` in `AwersomeExtensions/`).
+- `tests/Pinicola.LinqValiMapper.Tests/` — NUnit + `AwesomeAssertions` test suite (`Basic/`, `Collections/`, `Extensions/`, and custom `ValiMapResultAssertions` in `AwesomeExtensions/`).
+- `tests/Pinicola.LinqValiMapper.DependencyInjection.Tests/` — Unit tests for `Pinicola.LinqValiMapper.DependencyInjection`.
 - `tests/Pinicola.LinqValiMapper.Benchmarks/` — BenchmarkDotNet suite comparing `CompilerAsync` (`/p:UseRuntimeAsync=false`) vs `RuntimeAsync` (`/p:UseRuntimeAsync=true`) with `MemoryDiagnoser`.
 
 ---
@@ -68,4 +70,4 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 
 - Framework: **NUnit 4** (`[TestFixture]`, `[Test]`, `[TestCase(...)]`) + **AwesomeAssertions**.
 - Naming: `<Scenario>_<ExpectedOutcome>` (e.g. `NullAddress_ReturnsFailed`, `ValidCustomer_ReturnsMappedCustomer`).
-- Result assertions: use `actual.Should().BeValid(out var result)` and `actual.Should().BeFailed(out var failed)` from `Pinicola.LinqValiMapper.Tests.AwersomeExtensions`, asserting both `PropertyPath` and `ErrorMessage` on `failed.Errors`.
+- Result assertions: use `actual.Should().BeValid(out var result)` and `actual.Should().BeFailed(out var failed)` from `Pinicola.LinqValiMapper.Tests.AwesomeExtensions`, asserting both `PropertyPath` and `ErrorMessage` on `failed.Errors`.
