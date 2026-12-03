@@ -18,7 +18,7 @@ public class BasicTests
     }
 
     [Test]
-    public void ValidCustomer_ReturnsMappedCustomer()
+    public async Task ValidCustomer_ReturnsMappedCustomer()
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -45,7 +45,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeValid(out var result);
@@ -54,7 +54,7 @@ public class BasicTests
 
     [TestCase(null)]
     [TestCase("")]
-    public void NullOrEmptyName_ReturnsFailed(string? invalidName)
+    public async Task NullOrEmptyName_ReturnsFailed(string? invalidName)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -70,7 +70,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();
@@ -78,7 +78,7 @@ public class BasicTests
 
     [TestCase(0)]
     [TestCase(-1)]
-    public void NonPositiveAge_ReturnsFailed(int invalidAge)
+    public async Task NonPositiveAge_ReturnsFailed(int invalidAge)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -94,14 +94,14 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();
     }
 
     [Test]
-    public void NullAddress_ReturnsFailed()
+    public async Task NullAddress_ReturnsFailed()
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -112,7 +112,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();
@@ -120,7 +120,7 @@ public class BasicTests
 
     [TestCase(null)]
     [TestCase("")]
-    public void NullOrEmptyAddressStreet_ReturnsFailed(string? invalidStreet)
+    public async Task NullOrEmptyAddressStreet_ReturnsFailed(string? invalidStreet)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -136,7 +136,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();
@@ -144,7 +144,7 @@ public class BasicTests
 
     [TestCase(null)]
     [TestCase("")]
-    public void NullOrEmptyAddressCity_ReturnsFailed(string? invalidCity)
+    public async Task NullOrEmptyAddressCity_ReturnsFailed(string? invalidCity)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -160,7 +160,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();
@@ -168,7 +168,7 @@ public class BasicTests
 
     [TestCase(null)]
     [TestCase("")]
-    public void NullOrEmptyAddressCountry_ReturnsFailed(string? invalidCountry)
+    public async Task NullOrEmptyAddressCountry_ReturnsFailed(string? invalidCountry)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -184,14 +184,14 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();
     }
 
     [Test]
-    public void InvalidAddressCountry_ReturnsFailed()
+    public async Task InvalidAddressCountry_ReturnsFailed()
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -207,7 +207,7 @@ public class BasicTests
         };
 
         // Act
-        var actual = _sut.ValiMap(dto);
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
         actual.Should().BeFailed();

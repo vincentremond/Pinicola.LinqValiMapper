@@ -4,14 +4,9 @@ namespace Pinicola.LinqValiMapper.Extensions;
 
 public static class StringValiMapperExtensions
 {
-    extension(ValiMapResult<string> value)
+    extension(ValueTask<ValiMapResult<string>> value)
     {
-        public ValiMapResult<string> NotEmpty() =>
-            value switch
-            {
-                Mapped<string> { Value.Length: > 0 } mapped => mapped,
-                Mapped<string> => new Failed(),
-                Failed failed => failed,
-            };
+        public async ValueTask<ValiMapResult<string>> NotEmpty() =>
+            await value.Must(s => s.Length > 0);
     }
 }

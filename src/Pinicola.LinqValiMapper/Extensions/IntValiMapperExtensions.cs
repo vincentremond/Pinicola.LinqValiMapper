@@ -6,7 +6,7 @@ public static class IntValiMapperExtensions
 {
     extension(int value)
     {
-        public ValiMapResult<int> Positive() =>
+        public async ValueTask<ValiMapResult<int>> Positive() =>
             value > 0
                 ? new Mapped<int>(value)
                 : new Failed();

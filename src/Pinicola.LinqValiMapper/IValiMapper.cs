@@ -4,5 +4,5 @@ namespace Pinicola.LinqValiMapper;
 
 public interface IValiMapper<in TIn, TOut>
 {
-    ValiMapResult<TOut> ValiMap(TIn source);
+    ValueTask<ValiMapResult<TOut>> ValiMap(TIn source, CancellationToken cancellationToken);
 }

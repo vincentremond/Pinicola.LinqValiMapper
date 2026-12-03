@@ -1,6 +1,6 @@
-﻿namespace Pinicola.LinqValiMapper.Tests.Basic.Services;
+namespace Pinicola.LinqValiMapper.Tests.Basic.Services;
 
 public interface ICountryService
 {
-    bool IsValidCountry(string country);
+    Task<bool> IsValidCountryAsync(string country, CancellationToken cancellationToken);
 }

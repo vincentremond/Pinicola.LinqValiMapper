@@ -4,22 +4,22 @@ namespace Pinicola.LinqValiMapper.Extensions;
 
 public static class ValiMapResultLinqExtensions
 {
-    extension<TSource>(ValiMapResult<TSource> source)
+    extension<TSource>(ValueTask<ValiMapResult<TSource>> sourceTask)
     {
-        public ValiMapResult<TResult> Select<TResult>(Func<TSource, TResult> selector) =>
-            source switch
+        public async ValueTask<ValiMapResult<TResult>> Select<TResult>(Func<TSource, TResult> selector) =>
+            await sourceTask switch
             {
                 Mapped<TSource> mapped => new Mapped<TResult>(selector(mapped.Value)),
                 Failed failed => failed,
             };
 
-        public ValiMapResult<TResult> SelectMany<TCollection, TResult>(
-            Func<TSource, ValiMapResult<TCollection>> collectionSelector,
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<TSource, ValueTask<ValiMapResult<TCollection>>> collectionSelector,
             Func<TSource, TCollection, TResult> resultSelector
         ) =>
-            source switch
+            await sourceTask switch
             {
-                Mapped<TSource> mappedSource => collectionSelector(mappedSource.Value) switch
+                Mapped<TSource> mappedSource => await collectionSelector(mappedSource.Value) switch
                 {
                     Mapped<TCollection> mappedCollection => new Mapped<TResult>(resultSelector(mappedSource.Value, mappedCollection.Value)),
                     Failed failed => failed,

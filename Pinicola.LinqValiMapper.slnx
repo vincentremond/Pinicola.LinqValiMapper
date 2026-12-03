@@ -1,12 +1,14 @@
 <Solution>
   <Folder Name="/solution/">
     <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Pinicola.LinqValiMapper/Pinicola.LinqValiMapper.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Pinicola.LinqValiMapper.Benchmarks/Pinicola.LinqValiMapper.Benchmarks.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Tests/Pinicola.LinqValiMapper.Tests.csproj" />
   </Folder>
 </Solution>

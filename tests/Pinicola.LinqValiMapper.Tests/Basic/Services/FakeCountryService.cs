@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 
 namespace Pinicola.LinqValiMapper.Tests.Basic.Services;
 
@@ -6,5 +6,9 @@ internal sealed class FakeCountryService(params ImmutableList<string> validCount
 {
     private readonly HashSet<string> _validCountries = new(validCountries, StringComparer.OrdinalIgnoreCase);
 
-    public bool IsValidCountry(string country) => _validCountries.Contains(country);
+    public async Task<bool> IsValidCountryAsync(string country, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return _validCountries.Contains(country);
+    }
 }
