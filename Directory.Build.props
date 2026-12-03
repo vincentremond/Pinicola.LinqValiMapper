@@ -3,6 +3,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Features Condition="'$(UseRuntimeAsync)' != 'false'">$(Features);runtime-async=on</Features>
+    <NoWarn Condition="'$(UseRuntimeAsync)' == 'false'">$(NoWarn);CS1998</NoWarn>
   </PropertyGroup>
 </Project>

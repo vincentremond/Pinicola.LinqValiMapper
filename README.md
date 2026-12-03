@@ -1,19 +1,26 @@
 # Pinicola.LinqValiMapper
 
-`Pinicola.LinqValiMapper` is a lightweight .NET 11 / C# 15 library for **validating and mapping** untrusted inputs (such as API request DTOs) into valid domain models (such as immutable records and value objects) using declarative C# LINQ query syntax.
+`Pinicola.LinqValiMapper` is a lightweight .NET 11 / C# 15 library for **validating and mapping** untrusted inputs (such as API request DTOs) into valid domain models (such as
+immutable records and value objects) using declarative C# LINQ query syntax.
 
-Instead of validating an invalid-by-construction DTO in place, `LinqValiMapper` parses and maps it into a strongly-typed `ValiMapResult<TOut>` union (`Mapped<TOut>` or `Failed`) while accumulating all validation errors and property paths automatically.
+Instead of validating an invalid-by-construction DTO in place, `LinqValiMapper` parses and maps it into a strongly-typed `ValiMapResult<TOut>` union (`Mapped<TOut>` or `Failed`)
+while accumulating all validation errors and property paths automatically.
 
 ---
 
 ## Key Features
 
 - **Validate & map in one expression**: Project DTOs into domain records, enums, and value objects directly inside standard C# `from ... select ...` queries.
-- **Not-null by default**: Reference types, `Nullable<T>`, and collection elements reject `null` automatically — even bare properties like `from lastName in dto.LastName`. Opt into optional fields explicitly with `.MayBeNull()`.
-- **Full error accumulation**: Evaluates all independent `from` clauses and collection items, returning every failed `ValidationError(PropertyPath, ErrorMessage)` in declaration order rather than stopping at the first error.
-- **Zero context plumbing**: Captures property names via `[CallerArgumentExpression]` and prefixes nested paths (`Address.ZipCode`, `Lines[1].Sku`) bottom-up — mappers are plain DI-friendly classes implementing `IValiMapper<in TIn, TOut>` with no base class or `ValidatorContext` ceremony.
-- **Unified async pipeline**: Built on `ValueTask<ValiMapResult<T>>` with **.NET 11 `runtime-async=on`** enabled by default, letting synchronous rules and async service checks compose seamlessly with minimal allocations.
-- **Strategy support**: Built-in `IValiMapperStrategy<TDiscriminator, TIn, TOut>` and `ValiMapperStrategyResolver<...>` for discriminator-driven validation (e.g. country-specific postal code rules).
+- **Not-null by default**: Reference types, `Nullable<T>`, and collection elements reject `null` automatically — even bare properties like `from lastName in dto.LastName`. Opt into
+  optional fields explicitly with `.MayBeNull()`.
+- **Full error accumulation**: Evaluates all independent `from` clauses and collection items, returning every failed `ValidationError(PropertyPath, ErrorMessage)` in declaration
+  order rather than stopping at the first error.
+- **Zero context plumbing**: Captures property names via `[CallerArgumentExpression]` and prefixes nested paths (`Address.ZipCode`, `Lines[1].Sku`) bottom-up — mappers are plain
+  DI-friendly classes implementing `IValiMapper<in TIn, TOut>` with no base class or `ValidatorContext` ceremony.
+- **Unified async pipeline**: Built on `ValueTask<ValiMapResult<T>>` with **.NET 11 `runtime-async=on`** enabled by default, letting synchronous rules and async service checks
+  compose seamlessly with minimal allocations.
+- **Strategy support**: Built-in `IValiMapperStrategy<TDiscriminator, TIn, TOut>` and `ValiMapperStrategyResolver<...>` for discriminator-driven validation (e.g. country-specific
+  postal code rules).
 
 ---
 
@@ -132,24 +139,25 @@ switch (result)
 
 ## Validation & Mapping Reference
 
-| Category | Usage | Behavior |
-| :--- | :--- | :--- |
-| **Implicit NotNull** | `from x in dto.Property` | Fails if `null` (`string`, reference types, or `Nullable<T>`); unwraps `T?` to `T`. |
-| **Optional Values** | `dto.Nickname.MayBeNull()` | Explicitly allows `null` (`ValiMapResult<T?>`). |
-| **Explicit NotNull** | `dto.Property.NotNull()` | Standalone non-null check for reference types and `Nullable<T>`. |
-| **Strings** | `dto.Name.NotEmpty()` | Fails if `null` or `Length == 0`. |
-| **Enums** | `dto.Country.ToEnum<CountryCode>(ignoreCase: false)` | Parses defined enum values; rejects `null`, unknown names, and undefined numeric strings. |
-| **Integers** | `dto.Age.Positive()` | Fails if `null` (for `int?`) or `<= 0`. |
-| **Predicates** | `.Must(predicate, [ct], [errorMessage])` | Supports sync `Func<T, bool>` and async `Task<bool>` / `ValueTask<bool>` predicates. |
-| **Nested Objects** | `dto.Address.ValiMap(mapper, [ct])` | Accepts inline lambdas, delegates, or `IValiMapper<TIn, TOut>`; prefixes inner error paths (`Address.*`). |
-| **Strategies** | `dto.ZipCode.ValiMap(strategyResolver, key, ct)` | Dispatches to matching `IValiMapperStrategy<TDiscriminator, TIn, TOut>`. |
-| **Collections** | `dto.Lines.NotEmpty().ValiMapEach(mapper, [ct])` | Rejects `null` collection/items, maps into `ImmutableList<TOut>`, and indexes error paths (`Lines[0].Sku`). |
+| Category             | Usage                                                | Behavior                                                                                                    |
+|:---------------------|:-----------------------------------------------------|:------------------------------------------------------------------------------------------------------------|
+| **Implicit NotNull** | `from x in dto.Property`                             | Fails if `null` (`string`, reference types, or `Nullable<T>`); unwraps `T?` to `T`.                         |
+| **Optional Values**  | `dto.Nickname.MayBeNull()`                           | Explicitly allows `null` (`ValiMapResult<T?>`).                                                             |
+| **Explicit NotNull** | `dto.Property.NotNull()`                             | Standalone non-null check for reference types and `Nullable<T>`.                                            |
+| **Strings**          | `dto.Name.NotEmpty()`                                | Fails if `null` or `Length == 0`.                                                                           |
+| **Enums**            | `dto.Country.ToEnum<CountryCode>(ignoreCase: false)` | Parses defined enum values; rejects `null`, unknown names, and undefined numeric strings.                   |
+| **Integers**         | `dto.Age.Positive()`                                 | Fails if `null` (for `int?`) or `<= 0`.                                                                     |
+| **Predicates**       | `.Must(predicate, [ct], [errorMessage])`             | Supports sync `Func<T, bool>` and async `Task<bool>` / `ValueTask<bool>` predicates.                        |
+| **Nested Objects**   | `dto.Address.ValiMap(mapper, [ct])`                  | Accepts inline lambdas, delegates, or `IValiMapper<TIn, TOut>`; prefixes inner error paths (`Address.*`).   |
+| **Strategies**       | `dto.ZipCode.ValiMap(strategyResolver, key, ct)`     | Dispatches to matching `IValiMapperStrategy<TDiscriminator, TIn, TOut>`.                                    |
+| **Collections**      | `dto.Lines.NotEmpty().ValiMapEach(mapper, [ct])`     | Rejects `null` collection/items, maps into `ImmutableList<TOut>`, and indexes error paths (`Lines[0].Sku`). |
 
 ---
 
 ## ASP.NET Core Integration (`Pinicola.LinqValiMapper.AspNetCore`)
 
-Following FluentValidation's manual validation pattern, inject `IValiMapper<TIn, TOut>` into your Minimal API endpoints or MVC controllers and map validation failures to standard RFC problem details or `ModelState`:
+Following FluentValidation's manual validation pattern, inject `IValiMapper<TIn, TOut>` into your Minimal API endpoints or MVC controllers and map validation failures to standard
+RFC problem details or `ModelState`:
 
 ### Minimal APIs
 
@@ -209,10 +217,3 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
 ```
 
 ---
-
-## TODO
-
-- [ ] Warning as error
-- [ ] Convention tests
-- [x] Coverage
-- [x] AspNetCore
