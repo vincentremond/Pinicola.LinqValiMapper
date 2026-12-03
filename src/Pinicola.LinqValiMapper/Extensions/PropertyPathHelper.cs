@@ -12,6 +12,17 @@ internal static class PropertyPathHelper
             span = span[(arrowIndex + 2)..].TrimStart();
         }
 
+        while (span.EndsWith("()", StringComparison.Ordinal))
+        {
+            var lastDot = span.LastIndexOf('.');
+            if (lastDot < 0)
+            {
+                return string.Empty;
+            }
+
+            span = span[..lastDot];
+        }
+
         var dotIndex = span.IndexOf('.');
         if (dotIndex < 0 || dotIndex + 1 >= span.Length)
         {
