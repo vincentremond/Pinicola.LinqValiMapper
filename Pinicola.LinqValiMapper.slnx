@@ -1,17 +1,18 @@
 <Solution>
-  <Folder Name="/solution/">
+  <Folder Name="/0-solution/">
     <File Path=".gitignore" />
+    <File Path="AGENTS.md" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="README.md" />
   </Folder>
-  <Folder Name="/src/">
+  <Folder Name="/1-src/">
     <Project Path="src/Pinicola.LinqValiMapper/Pinicola.LinqValiMapper.csproj" />
   </Folder>
-  <Folder Name="/samples/">
+  <Folder Name="/2-samples/">
     <Project Path="samples/Pinicola.LinqValiMapper.Samples/Pinicola.LinqValiMapper.Samples.csproj" />
   </Folder>
-  <Folder Name="/tests/">
+  <Folder Name="/3-tests/">
     <Project Path="tests/Pinicola.LinqValiMapper.Benchmarks/Pinicola.LinqValiMapper.Benchmarks.csproj" />
     <Project Path="tests/Pinicola.LinqValiMapper.Tests/Pinicola.LinqValiMapper.Tests.csproj" />
   </Folder>
