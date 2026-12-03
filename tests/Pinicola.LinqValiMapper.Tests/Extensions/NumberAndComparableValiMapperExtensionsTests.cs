@@ -152,4 +152,38 @@ public class NumberAndComparableValiMapperExtensionsTests
             );
         }
     }
+
+    [TestCase("123.45", false, true)]
+    [TestCase("-999.99", false, true)]
+    [TestCase("0.05", false, true)]
+    [TestCase("123.4500", false, false)]
+    [TestCase("123.4500", true, true)]
+    [TestCase("1234.5", false, false)]
+    [TestCase("12.345", false, false)]
+    public async Task PrecisionScale_ValidatesDigitsAndScale(string rawDecimal, bool ignoreTrailingZeros, bool expectedValid)
+    {
+        // Arrange
+        var amount = decimal.Parse(rawDecimal, System.Globalization.CultureInfo.InvariantCulture);
+        var dto = new MetricsDto { Price = amount };
+
+        // Act
+        var actual = await (
+            from price in dto.Price.PrecisionScale(precision: 5, scale: 2, ignoreTrailingZeros)
+            select price
+        );
+
+        // Assert
+        if (expectedValid)
+        {
+            actual.Should().BeValid(out var result);
+            result.Should().Be(amount);
+        }
+        else
+        {
+            actual.Should().BeFailed(out var failed);
+            failed.Errors.Should().Equal(
+                new ValidationError("Price", "Value must not be more than 5 digits in total, with allowance for 2 decimals.")
+            );
+        }
+    }
 }
