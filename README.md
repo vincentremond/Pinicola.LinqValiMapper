@@ -184,7 +184,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
   - [x] `EmailAddress()`, `StartsWith(...)` (`MustStartWith(...)`), `EndsWith(...)` (`MustEndWith(...)`), `Contains(...)` (`MustContain(...)`)
 - [ ] **Numbers & Comparables (`INumber<T>` / `IComparable<T>`)**:
   - [x] Generalize `Positive()` across `INumber<T>` (`int`, `long`, `decimal`, `double`, etc.) and add `NonNegative()` (`>= 0`)
-  - [ ] `GreaterThan(v)`, `GreaterThanOrEqualTo(v)`, `LessThan(v)`, `LessThanOrEqualTo(v)` (including `DateOnly`, `DateTimeOffset`, `TimeSpan`)
+  - [x] `GreaterThan(v)`, `GreaterThanOrEqualTo(v)`, `LessThan(v)`, `LessThanOrEqualTo(v)` (including `DateOnly`, `DateTimeOffset`, `TimeSpan`)
   - [ ] `Between(min, max)` (inclusive) and `ExclusiveBetween(min, max)`
   - [ ] `PrecisionScale(precision, scale, ignoreTrailingZeros)` for `decimal`
 - [ ] **Enums, Guids & Sets**:

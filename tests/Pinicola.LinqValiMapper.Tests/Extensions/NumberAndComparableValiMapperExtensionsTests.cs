@@ -58,4 +58,67 @@ public class NumberAndComparableValiMapperExtensionsTests
             new ValidationError("Weight", "Value must be positive.")
         );
     }
+
+    public class ScheduleDto
+    {
+        public int Priority { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateTimeOffset? Deadline { get; set; }
+        public TimeSpan Duration { get; set; }
+    }
+
+    public record Schedule(int Priority, DateOnly StartDate, DateTimeOffset Deadline, TimeSpan Duration);
+
+    [Test]
+    public async Task ComparisonRules_AcrossNumbersDatesAndTimeSpans_ValidateCorrectly()
+    {
+        // Arrange
+        var minDate = new DateOnly(2026, 1, 1);
+        var maxDeadline = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var maxDuration = TimeSpan.FromHours(8);
+
+        var validDto = new ScheduleDto
+        {
+            Priority = 2,
+            StartDate = minDate,
+            Deadline = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero),
+            Duration = maxDuration,
+        };
+
+        var invalidDto = new ScheduleDto
+        {
+            Priority = 1,
+            StartDate = new DateOnly(2025, 12, 31),
+            Deadline = maxDeadline,
+            Duration = TimeSpan.FromHours(9),
+        };
+
+        // Act
+        var validResult = await (
+            from priority in validDto.Priority.GreaterThan(1)
+            from startDate in validDto.StartDate.GreaterThanOrEqualTo(minDate)
+            from deadline in validDto.Deadline.LessThan(maxDeadline)
+            from duration in validDto.Duration.LessThanOrEqualTo(maxDuration)
+            select new Schedule(priority, startDate, deadline, duration)
+        );
+
+        var invalidResult = await (
+            from priority in invalidDto.Priority.GreaterThan(1)
+            from startDate in invalidDto.StartDate.GreaterThanOrEqualTo(minDate)
+            from deadline in invalidDto.Deadline.LessThan(maxDeadline)
+            from duration in invalidDto.Duration.LessThanOrEqualTo(maxDuration)
+            select new Schedule(priority, startDate, deadline, duration)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out _);
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("Priority", "Value must be greater than 1."),
+            new ValidationError("StartDate", $"Value must be greater than or equal to {minDate}."),
+            new ValidationError("Deadline", $"Value must be less than {maxDeadline}."),
+            new ValidationError("Duration", $"Value must be less than or equal to {maxDuration}.")
+        );
+    }
 }
