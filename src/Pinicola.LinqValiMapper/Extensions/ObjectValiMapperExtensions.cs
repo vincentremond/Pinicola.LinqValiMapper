@@ -67,6 +67,27 @@ public static class ObjectValiMapperExtensions
                 ? new Mapped<T>(value, PropertyPathHelper.FromExpression(expression))
                 : new Failed(PropertyPathHelper.FromExpression(expression), "Value cannot be null.");
 
+        public async ValueTask<ValiMapResult<T>> Equal(
+            T expected,
+            IEqualityComparer<T>? comparer = null,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Equal(expected, comparer);
+
+        public async ValueTask<ValiMapResult<T>> NotEqual(
+            T unexpected,
+            IEqualityComparer<T>? comparer = null,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).NotEqual(unexpected, comparer);
+
+        public async ValueTask<ValiMapResult<T>> OneOf(
+            IEnumerable<T> allowedValues,
+            IEqualityComparer<T>? comparer = null,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).OneOf(allowedValues, comparer);
+
         public async ValueTask<ValiMapResult<T?>> MayBeNull([CallerArgumentExpression(nameof(value))] string expression = "") =>
             new Mapped<T?>(value, PropertyPathHelper.FromExpression(expression));
 

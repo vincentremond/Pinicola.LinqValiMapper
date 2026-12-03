@@ -98,4 +98,45 @@ public class EnumGuidAndSetValiMapperExtensionsTests
             new ValidationError("RawUserId", "Value cannot be empty.")
         );
     }
+
+    public class PaymentConfigDto
+    {
+        public string Currency { get; set; } = null!;
+        public string Confirmation { get; set; } = null!;
+        public int Retries { get; set; }
+    }
+
+    [Test]
+    public async Task OneOfEqualAndNotEqual_ValidateExpectedAndDisallowedValues()
+    {
+        // Arrange
+        var validDto = new PaymentConfigDto { Currency = "eur", Confirmation = "CONFIRM", Retries = 3 };
+        var invalidDto = new PaymentConfigDto { Currency = "GBP", Confirmation = "NOPE", Retries = 13 };
+
+        // Act
+        var validResult = await (
+            from currency in validDto.Currency.OneOf(["EUR", "USD"], StringComparer.OrdinalIgnoreCase)
+            from confirmation in validDto.Confirmation.Equal("CONFIRM")
+            from retries in validDto.Retries.NotEqual(13).OneOf(1, 2, 3)
+            select (currency, confirmation, retries)
+        );
+
+        var invalidResult = await (
+            from currency in invalidDto.Currency.OneOf(["EUR", "USD"])
+            from confirmation in invalidDto.Confirmation.Equal("CONFIRM")
+            from retries in invalidDto.Retries.NotEqual(13)
+            select (currency, confirmation, retries)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out var mapped);
+        mapped.Should().Be(("eur", "CONFIRM", 3));
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("Currency", "Value must be one of [EUR, USD]."),
+            new ValidationError("Confirmation", "Value must equal 'CONFIRM'."),
+            new ValidationError("Retries", "Value must not equal '13'.")
+        );
+    }
 }

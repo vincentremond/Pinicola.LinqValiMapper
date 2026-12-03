@@ -187,10 +187,10 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
   - [x] `GreaterThan(v)`, `GreaterThanOrEqualTo(v)`, `LessThan(v)`, `LessThanOrEqualTo(v)` (including `DateOnly`, `DateTimeOffset`, `TimeSpan`)
   - [x] `Between(min, max)` (inclusive) and `ExclusiveBetween(min, max)`
   - [x] `PrecisionScale(precision, scale, ignoreTrailingZeros)` for `decimal`
-- [ ] **Enums, Guids & Sets**:
+- [x] **Enums, Guids & Sets**:
   - [x] `IsDefined()` on raw enum DTO properties (rejects invalid cast integers such as `(CountryCode)999`)
   - [x] `NotEmpty()` on `Guid` / `Guid?` (rejects `Guid.Empty`)
-  - [ ] `OneOf(...)` / `Equal(...)` / `NotEqual(...)`
+  - [x] `OneOf(...)` / `Equal(...)` / `NotEqual(...)`
 - [ ] **Collections**:
   - [ ] `MinCount(n)`, `MaxCount(n)`, `Count(min, max)`
   - [ ] `Unique()` and `UniqueBy(keySelector)` (reporting indexed duplicate paths such as `Lines[2].Sku`)
