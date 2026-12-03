@@ -22,9 +22,28 @@ public static class ValiMapResultLinqExtensions
                 Mapped<TSource> mappedSource => await collectionSelector(mappedSource.Value) switch
                 {
                     Mapped<TCollection> mappedCollection => new Mapped<TResult>(resultSelector(mappedSource.Value, mappedCollection.Value)),
-                    Failed failed => failed,
+                    Failed failedCollection => failedCollection,
                 },
-                Failed failed => failed,
+                Failed failedSource => await AccumulateErrors<TSource, TCollection, TResult>(failedSource, collectionSelector),
             };
+    }
+
+    private static async ValueTask<ValiMapResult<TResult>> AccumulateErrors<TSource, TCollection, TResult>(
+        Failed failedSource,
+        Func<TSource, ValueTask<ValiMapResult<TCollection>>> collectionSelector
+    )
+    {
+        try
+        {
+            return await collectionSelector(default!) switch
+            {
+                Mapped<TCollection> => failedSource,
+                Failed failedCollection => failedSource.Merge(failedCollection),
+            };
+        }
+        catch (NullReferenceException)
+        {
+            return failedSource;
+        }
     }
 }

@@ -37,14 +37,21 @@ public class ValiMapResultAssertions<TOut> : ReferenceTypeAssertions<ValiMapResu
         }
     }
 
-    public AndConstraint<ValiMapResultAssertions<TOut>> BeFailed()
-    {
-        if (Subject is not Failed)
-        {
-            CurrentAssertionChain
-                .FailWith("Expected {context:ValiMapResult} to be Failed, but found {0}.", Subject);
-        }
+    public AndConstraint<ValiMapResultAssertions<TOut>> BeFailed() =>
+        BeFailed(out _);
 
-        return new AndConstraint<ValiMapResultAssertions<TOut>>(this);
+    public AndConstraint<ValiMapResultAssertions<TOut>> BeFailed(out Failed failed)
+    {
+        switch (Subject)
+        {
+            case Failed f:
+                failed = f;
+                return new AndConstraint<ValiMapResultAssertions<TOut>>(this);
+            default:
+                CurrentAssertionChain
+                    .FailWith("Expected {context:ValiMapResult} to be Failed, but found {0}.", Subject);
+                failed = default!;
+                return new AndConstraint<ValiMapResultAssertions<TOut>>(this);
+        }
     }
 }

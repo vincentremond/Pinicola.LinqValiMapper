@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Pinicola.LinqValiMapper.Model;
 using Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
 using Pinicola.LinqValiMapper.Tests.Basic.Domain;
 using Pinicola.LinqValiMapper.Tests.Basic.Dto;
@@ -52,9 +53,9 @@ public class BasicTests
         result.Should().Be(expected);
     }
 
-    [TestCase(null)]
-    [TestCase("")]
-    public async Task NullOrEmptyName_ReturnsFailed(string? invalidName)
+    [TestCase(null, "Value cannot be null.")]
+    [TestCase("", "Value cannot be empty.")]
+    public async Task NullOrEmptyName_ReturnsFailed(string? invalidName, string expectedMessage)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -73,7 +74,10 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Name", expectedMessage),
+        ]);
     }
 
     [TestCase(0)]
@@ -97,7 +101,10 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Age", "Value must be positive."),
+        ]);
     }
 
     [Test]
@@ -115,12 +122,15 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address", "Value cannot be null."),
+        ]);
     }
 
-    [TestCase(null)]
-    [TestCase("")]
-    public async Task NullOrEmptyAddressStreet_ReturnsFailed(string? invalidStreet)
+    [TestCase(null, "Value cannot be null.")]
+    [TestCase("", "Value cannot be empty.")]
+    public async Task NullOrEmptyAddressStreet_ReturnsFailed(string? invalidStreet, string expectedMessage)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -139,12 +149,15 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.Street", expectedMessage),
+        ]);
     }
 
-    [TestCase(null)]
-    [TestCase("")]
-    public async Task NullOrEmptyAddressCity_ReturnsFailed(string? invalidCity)
+    [TestCase(null, "Value cannot be null.")]
+    [TestCase("", "Value cannot be empty.")]
+    public async Task NullOrEmptyAddressCity_ReturnsFailed(string? invalidCity, string expectedMessage)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -163,12 +176,15 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.City", expectedMessage),
+        ]);
     }
 
-    [TestCase(null)]
-    [TestCase("")]
-    public async Task NullOrEmptyAddressCountry_ReturnsFailed(string? invalidCountry)
+    [TestCase(null, "Value cannot be null.")]
+    [TestCase("", "Value cannot be empty.")]
+    public async Task NullOrEmptyAddressCountry_ReturnsFailed(string? invalidCountry, string expectedMessage)
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -187,7 +203,10 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.Country", expectedMessage),
+        ]);
     }
 
     [Test]
@@ -210,6 +229,39 @@ public class BasicTests
         var actual = await _sut.ValiMap(dto, CancellationToken.None);
 
         // Assert
-        actual.Should().BeFailed();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.Country", "The specified condition was not met."),
+        ]);
+    }
+
+    [Test]
+    public async Task MultipleInvalidProperties_AccumulatesAllFailedProperties()
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            Name = "",
+            Age = -5,
+            Address = new CustomerAddressDto
+            {
+                Street = "",
+                City = null!,
+                Country = "Atlantis",
+            },
+        };
+
+        // Act
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("Name", "Value cannot be empty."),
+            new ValidationError("Age", "Value must be positive."),
+            new ValidationError("Address.Street", "Value cannot be empty."),
+            new ValidationError("Address.City", "Value cannot be null."),
+            new ValidationError("Address.Country", "The specified condition was not met.")
+        );
     }
 }

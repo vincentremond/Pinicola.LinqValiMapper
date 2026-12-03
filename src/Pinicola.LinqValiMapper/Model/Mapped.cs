@@ -1,3 +1,3 @@
-﻿namespace Pinicola.LinqValiMapper.Model;
+namespace Pinicola.LinqValiMapper.Model;
 
-public record Mapped<T>(T Value);
+public record Mapped<T>(T Value, string PropertyPath = "");
