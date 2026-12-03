@@ -53,4 +53,49 @@ public class EnumGuidAndSetValiMapperExtensionsTests
             new ValidationError("OptionalCountry", "Value cannot be null.")
         );
     }
+
+    public class GuidPayloadDto
+    {
+        public Guid TenantId { get; set; }
+        public Guid? CorrelationId { get; set; }
+        public string RawUserId { get; set; } = null!;
+    }
+
+    [Test]
+    public async Task GuidNotEmpty_ValidatesDirectNullableAndChainedGuids()
+    {
+        // Arrange
+        var g1 = Guid.NewGuid();
+        var g2 = Guid.NewGuid();
+        var g3 = Guid.NewGuid();
+
+        var validDto = new GuidPayloadDto { TenantId = g1, CorrelationId = g2, RawUserId = g3.ToString() };
+        var invalidDto = new GuidPayloadDto { TenantId = Guid.Empty, CorrelationId = null, RawUserId = Guid.Empty.ToString() };
+
+        // Act
+        var validResult = await (
+            from tenantId in validDto.TenantId.NotEmpty()
+            from correlationId in validDto.CorrelationId.NotEmpty()
+            from userId in validDto.RawUserId.Parse<Guid>().NotEmpty()
+            select (tenantId, correlationId, userId)
+        );
+
+        var invalidResult = await (
+            from tenantId in invalidDto.TenantId.NotEmpty()
+            from correlationId in invalidDto.CorrelationId.NotEmpty()
+            from userId in invalidDto.RawUserId.Parse<Guid>().NotEmpty()
+            select (tenantId, correlationId, userId)
+        );
+
+        // Assert
+        validResult.Should().BeValid(out var mapped);
+        mapped.Should().Be((g1, g2, g3));
+
+        invalidResult.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("TenantId", "Value cannot be empty."),
+            new ValidationError("CorrelationId", "Value cannot be null."),
+            new ValidationError("RawUserId", "Value cannot be empty.")
+        );
+    }
 }

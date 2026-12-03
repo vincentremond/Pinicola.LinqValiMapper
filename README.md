@@ -189,7 +189,7 @@ dotnet run -c Release --project tests/Pinicola.LinqValiMapper.Benchmarks -- --sh
   - [x] `PrecisionScale(precision, scale, ignoreTrailingZeros)` for `decimal`
 - [ ] **Enums, Guids & Sets**:
   - [x] `IsDefined()` on raw enum DTO properties (rejects invalid cast integers such as `(CountryCode)999`)
-  - [ ] `NotEmpty()` on `Guid` / `Guid?` (rejects `Guid.Empty`)
+  - [x] `NotEmpty()` on `Guid` / `Guid?` (rejects `Guid.Empty`)
   - [ ] `OneOf(...)` / `Equal(...)` / `NotEqual(...)`
 - [ ] **Collections**:
   - [ ] `MinCount(n)`, `MaxCount(n)`, `Count(min, max)`
