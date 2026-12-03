@@ -1,9 +1,67 @@
+using System.Runtime.CompilerServices;
 using Pinicola.LinqValiMapper.Model;
 
 namespace Pinicola.LinqValiMapper.Extensions;
 
 public static class ValiMapResultLinqExtensions
 {
+    extension(string? source)
+    {
+        [OverloadResolutionPriority(1)]
+        public async ValueTask<ValiMapResult<TResult>> Select<TResult>(
+            Func<string, TResult> selector,
+            [CallerArgumentExpression(nameof(source))] string expression = ""
+        ) =>
+            await source.NotNull(expression).Select(selector);
+
+        [OverloadResolutionPriority(1)]
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<string, ValueTask<ValiMapResult<TCollection>>> collectionSelector,
+            Func<string, TCollection, TResult> resultSelector,
+            [CallerArgumentExpression(nameof(source))] string expression = ""
+        ) =>
+            await source.NotNull(expression).SelectMany(collectionSelector, resultSelector);
+
+        [OverloadResolutionPriority(1)]
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<string, TCollection?> collectionSelector,
+            Func<string, TCollection, TResult> resultSelector,
+            [CallerArgumentExpression(nameof(source))] string sourceExpression = "",
+            [CallerArgumentExpression(nameof(collectionSelector))] string collectionExpression = ""
+        ) where TCollection : class =>
+            await source.NotNull(sourceExpression).SelectMany(
+                x => collectionSelector(x).NotNull(collectionExpression),
+                resultSelector
+            );
+    }
+
+    extension<TSource>(TSource? source) where TSource : class
+    {
+        public async ValueTask<ValiMapResult<TResult>> Select<TResult>(
+            Func<TSource, TResult> selector,
+            [CallerArgumentExpression(nameof(source))] string expression = ""
+        ) =>
+            await source.NotNull(expression).Select(selector);
+
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<TSource, ValueTask<ValiMapResult<TCollection>>> collectionSelector,
+            Func<TSource, TCollection, TResult> resultSelector,
+            [CallerArgumentExpression(nameof(source))] string expression = ""
+        ) =>
+            await source.NotNull(expression).SelectMany(collectionSelector, resultSelector);
+
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<TSource, TCollection?> collectionSelector,
+            Func<TSource, TCollection, TResult> resultSelector,
+            [CallerArgumentExpression(nameof(source))] string sourceExpression = "",
+            [CallerArgumentExpression(nameof(collectionSelector))] string collectionExpression = ""
+        ) where TCollection : class =>
+            await source.NotNull(sourceExpression).SelectMany(
+                x => collectionSelector(x).NotNull(collectionExpression),
+                resultSelector
+            );
+    }
+
     extension<TSource>(ValueTask<ValiMapResult<TSource>> sourceTask)
     {
         public async ValueTask<ValiMapResult<TResult>> Select<TResult>(Func<TSource, TResult> selector) =>
@@ -26,6 +84,26 @@ public static class ValiMapResultLinqExtensions
                 },
                 Failed failedSource => await AccumulateErrors<TSource, TCollection, TResult>(failedSource, collectionSelector),
             };
+
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<TSource, TCollection?> collectionSelector,
+            Func<TSource, TCollection, TResult> resultSelector,
+            [CallerArgumentExpression(nameof(collectionSelector))] string expression = ""
+        ) where TCollection : class =>
+            await sourceTask.SelectMany(
+                x => collectionSelector(x).NotNull(expression),
+                resultSelector
+            );
+
+        public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
+            Func<TSource, TCollection?> collectionSelector,
+            Func<TSource, TCollection, TResult> resultSelector,
+            [CallerArgumentExpression(nameof(collectionSelector))] string expression = ""
+        ) where TCollection : struct =>
+            await sourceTask.SelectMany(
+                x => collectionSelector(x).NotNull(expression),
+                resultSelector
+            );
     }
 
     private static async ValueTask<ValiMapResult<TResult>> AccumulateErrors<TSource, TCollection, TResult>(

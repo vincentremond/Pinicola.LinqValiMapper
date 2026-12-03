@@ -9,12 +9,14 @@ namespace Pinicola.LinqValiMapper.Tests.Basic;
 public class CreateCustomerValiMapper(ICountryService countryService) : IValiMapper<CreateCustomerDto, CreateCustomer>
 {
     public ValueTask<ValiMapResult<CreateCustomer>> ValiMap(CreateCustomerDto dto, CancellationToken cancellationToken) =>
-        from name in dto.Name.NotNull().NotEmpty()
+        from firstName in dto.FirstName.NotEmpty()
+        from lastName in dto.LastName
+        from nickname in dto.Nickname.MayBeNull()
         from age in dto.Age.Positive()
-        from address in dto.Address.NotNull().ValiMap(address =>
-            from street in address.Street.NotNull().NotEmpty()
-            from city in address.City.NotNull().NotEmpty()
-            from country in address.Country.NotNull().NotEmpty().Must(countryService.IsValidCountryAsync, cancellationToken)
+        from address in dto.Address.ValiMap(address =>
+            from street in address.Street.NotEmpty()
+            from city in address.City.NotEmpty()
+            from country in address.Country.NotEmpty().Must(countryService.IsValidCountryAsync, cancellationToken)
             select new CustomerAddress
             {
                 Street = street,
@@ -24,7 +26,9 @@ public class CreateCustomerValiMapper(ICountryService countryService) : IValiMap
         )
         select new CreateCustomer
         {
-            Name = name,
+            FirstName = firstName,
+            LastName = lastName,
+            Nickname = nickname,
             Age = age,
             Address = address,
         };

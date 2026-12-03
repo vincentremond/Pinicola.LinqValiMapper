@@ -18,13 +18,16 @@ public class BasicTests
         _sut = new CreateCustomerValiMapper(new FakeCountryService("Krakozhia", "France"));
     }
 
-    [Test]
-    public async Task ValidCustomer_ReturnsMappedCustomer()
+    [TestCase(null)]
+    [TestCase("Johnny")]
+    public async Task ValidCustomer_ReturnsMappedCustomer(string? nickname)
     {
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
+            Nickname = nickname,
             Age = 42,
             Address = new CustomerAddressDto
             {
@@ -35,7 +38,9 @@ public class BasicTests
         };
         var expected = new CreateCustomer
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
+            Nickname = nickname,
             Age = 42,
             Address = new CustomerAddress
             {
@@ -55,12 +60,13 @@ public class BasicTests
 
     [TestCase(null, "Value cannot be null.")]
     [TestCase("", "Value cannot be empty.")]
-    public async Task NullOrEmptyName_ReturnsFailed(string? invalidName, string expectedMessage)
+    public async Task NullOrEmptyFirstName_ReturnsFailed(string? invalidFirstName, string expectedMessage)
     {
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = invalidName!,
+            FirstName = invalidFirstName!,
+            LastName = "Doe",
             Age = 42,
             Address = new CustomerAddressDto
             {
@@ -76,8 +82,60 @@ public class BasicTests
         // Assert
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().BeEquivalentTo([
-            new ValidationError("Name", expectedMessage),
+            new ValidationError("FirstName", expectedMessage),
         ]);
+    }
+
+    [Test]
+    public async Task NullLastName_ReturnsFailed()
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            FirstName = "John",
+            LastName = null!,
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Anytown",
+                Country = "Krakozhia",
+            },
+        };
+
+        // Act
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("LastName", "Value cannot be null."),
+        ]);
+    }
+
+    [Test]
+    public async Task EmptyLastName_IsAllowedWhenOnlyImplicitNotNull()
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            FirstName = "John",
+            LastName = "",
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Anytown",
+                Country = "Krakozhia",
+            },
+        };
+
+        // Act
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeValid(out var result);
+        result.LastName.Should().BeEmpty();
     }
 
     [TestCase(0)]
@@ -87,7 +145,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
             Age = invalidAge,
             Address = new CustomerAddressDto
             {
@@ -113,7 +172,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
             Age = 42,
             Address = null!,
         };
@@ -135,7 +195,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
             Age = 42,
             Address = new CustomerAddressDto
             {
@@ -162,7 +223,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
             Age = 42,
             Address = new CustomerAddressDto
             {
@@ -189,7 +251,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
             Age = 42,
             Address = new CustomerAddressDto
             {
@@ -215,7 +278,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "John Doe",
+            FirstName = "John",
+            LastName = "Doe",
             Age = 42,
             Address = new CustomerAddressDto
             {
@@ -241,7 +305,8 @@ public class BasicTests
         // Arrange
         var dto = new CreateCustomerDto
         {
-            Name = "",
+            FirstName = "",
+            LastName = null!,
             Age = -5,
             Address = new CustomerAddressDto
             {
@@ -257,7 +322,8 @@ public class BasicTests
         // Assert
         actual.Should().BeFailed(out var failed);
         failed.Errors.Should().Equal(
-            new ValidationError("Name", "Value cannot be empty."),
+            new ValidationError("FirstName", "Value cannot be empty."),
+            new ValidationError("LastName", "Value cannot be null."),
             new ValidationError("Age", "Value must be positive."),
             new ValidationError("Address.Street", "Value cannot be empty."),
             new ValidationError("Address.City", "Value cannot be null."),

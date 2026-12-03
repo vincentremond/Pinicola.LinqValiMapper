@@ -5,12 +5,85 @@ namespace Pinicola.LinqValiMapper.Extensions;
 
 public static class ObjectValiMapperExtensions
 {
+    extension<T>(T? value) where T : struct
+    {
+        public async ValueTask<ValiMapResult<T>> NotNull([CallerArgumentExpression(nameof(value))] string expression = "") =>
+            value.HasValue
+                ? new Mapped<T>(value.Value, PropertyPathHelper.FromExpression(expression))
+                : new Failed(PropertyPathHelper.FromExpression(expression), "Value cannot be null.");
+
+        public async ValueTask<ValiMapResult<T?>> MayBeNull([CallerArgumentExpression(nameof(value))] string expression = "") =>
+            new Mapped<T?>(value, PropertyPathHelper.FromExpression(expression));
+    }
+
     extension<T>(T? value) where T : class
     {
         public async ValueTask<ValiMapResult<T>> NotNull([CallerArgumentExpression(nameof(value))] string expression = "") =>
             value is not null
                 ? new Mapped<T>(value, PropertyPathHelper.FromExpression(expression))
                 : new Failed(PropertyPathHelper.FromExpression(expression), "Value cannot be null.");
+
+        public async ValueTask<ValiMapResult<T?>> MayBeNull([CallerArgumentExpression(nameof(value))] string expression = "") =>
+            new Mapped<T?>(value, PropertyPathHelper.FromExpression(expression));
+
+        public async ValueTask<ValiMapResult<T>> Must(
+            Func<T, bool> predicate,
+            string errorMessage = "The specified condition was not met.",
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Must(predicate, errorMessage);
+
+        public async ValueTask<ValiMapResult<T>> Must(
+            Func<T, Task<bool>> predicate,
+            string errorMessage = "The specified condition was not met.",
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Must(predicate, errorMessage);
+
+        [OverloadResolutionPriority(1)]
+        public async ValueTask<ValiMapResult<T>> Must(
+            Func<T, ValueTask<bool>> predicate,
+            string errorMessage = "The specified condition was not met.",
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Must(predicate, errorMessage);
+
+        public async ValueTask<ValiMapResult<T>> Must(
+            Func<T, CancellationToken, Task<bool>> predicate,
+            CancellationToken cancellationToken,
+            string errorMessage = "The specified condition was not met.",
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Must(predicate, cancellationToken, errorMessage);
+
+        [OverloadResolutionPriority(1)]
+        public async ValueTask<ValiMapResult<T>> Must(
+            Func<T, CancellationToken, ValueTask<bool>> predicate,
+            CancellationToken cancellationToken,
+            string errorMessage = "The specified condition was not met.",
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).Must(predicate, cancellationToken, errorMessage);
+
+        public async ValueTask<ValiMapResult<TResult>> ValiMap<TResult>(
+            Func<T, ValueTask<ValiMapResult<TResult>>> mapper,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).ValiMap(mapper);
+
+        public async ValueTask<ValiMapResult<TResult>> ValiMap<TResult>(
+            Func<T, CancellationToken, ValueTask<ValiMapResult<TResult>>> mapper,
+            CancellationToken cancellationToken,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).ValiMap(mapper, cancellationToken);
+
+        public async ValueTask<ValiMapResult<TResult>> ValiMap<TResult>(
+            IValiMapper<T, TResult> mapper,
+            CancellationToken cancellationToken,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).ValiMap(mapper, cancellationToken);
     }
 
     extension<TSource>(ValueTask<ValiMapResult<TSource>> sourceTask)
