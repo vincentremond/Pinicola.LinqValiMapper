@@ -13,10 +13,12 @@ internal static class PropertyPathHelper
         }
 
         var dotIndex = span.IndexOf('.');
-        if (dotIndex >= 0 && dotIndex + 1 < span.Length)
+        if (dotIndex < 0 || dotIndex + 1 >= span.Length)
         {
-            span = span[(dotIndex + 1)..];
+            return string.Empty;
         }
+
+        span = span[(dotIndex + 1)..];
 
         return span.Contains('!')
             ? span.ToString().Replace("!", string.Empty, StringComparison.Ordinal)
