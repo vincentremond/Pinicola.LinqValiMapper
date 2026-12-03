@@ -82,7 +82,7 @@ public static class ValiMapResultLinqExtensions
                     Mapped<TCollection> mappedCollection => new Mapped<TResult>(resultSelector(mappedSource.Value, mappedCollection.Value)),
                     Failed failedCollection => failedCollection,
                 },
-                Failed failedSource => await AccumulateErrors<TSource, TCollection, TResult>(failedSource, collectionSelector),
+                Failed failedSource => await AccumulateErrors(failedSource, collectionSelector, resultSelector),
             };
 
         public async ValueTask<ValiMapResult<TResult>> SelectMany<TCollection, TResult>(
@@ -108,20 +108,44 @@ public static class ValiMapResultLinqExtensions
 
     private static async ValueTask<ValiMapResult<TResult>> AccumulateErrors<TSource, TCollection, TResult>(
         Failed failedSource,
-        Func<TSource, ValueTask<ValiMapResult<TCollection>>> collectionSelector
+        Func<TSource, ValueTask<ValiMapResult<TCollection>>> collectionSelector,
+        Func<TSource, TCollection, TResult> resultSelector
     )
     {
+        var partialSource = failedSource.PartialValue is TSource typedPartial
+            ? typedPartial
+            : default!;
+
         try
         {
-            return await collectionSelector(default!) switch
+            return await collectionSelector(partialSource) switch
             {
-                Mapped<TCollection> => failedSource,
+                Mapped<TCollection> mappedCollection => failedSource with
+                {
+                    PartialValue = SafeProjectPartial(resultSelector, partialSource, mappedCollection.Value),
+                },
                 Failed failedCollection => failedSource.Merge(failedCollection),
             };
         }
         catch (NullReferenceException)
         {
-            return failedSource;
+            return failedSource with { PartialValue = null };
+        }
+    }
+
+    private static object? SafeProjectPartial<TSource, TCollection, TResult>(
+        Func<TSource, TCollection, TResult> resultSelector,
+        TSource partialSource,
+        TCollection collectionValue
+    )
+    {
+        try
+        {
+            return resultSelector(partialSource, collectionValue);
+        }
+        catch (NullReferenceException)
+        {
+            return null;
         }
     }
 }

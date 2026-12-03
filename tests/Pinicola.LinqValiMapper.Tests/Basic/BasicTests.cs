@@ -4,6 +4,7 @@ using Pinicola.LinqValiMapper.Tests.AwersomeExtensions;
 using Pinicola.LinqValiMapper.Tests.Basic.Domain;
 using Pinicola.LinqValiMapper.Tests.Basic.Dto;
 using Pinicola.LinqValiMapper.Tests.Basic.Services;
+using Pinicola.LinqValiMapper.Tests.Basic.ZipCodes;
 
 namespace Pinicola.LinqValiMapper.Tests.Basic;
 
@@ -15,12 +16,26 @@ public class BasicTests
     [SetUp]
     public void SetUp()
     {
-        _sut = new CreateCustomerValiMapper(new FakeCountryService("Krakozhia", "France"));
+        _sut = CreateSut(new FakeCountryService("Krakozhia", "France"));
     }
 
-    [TestCase(null)]
-    [TestCase("Johnny")]
-    public async Task ValidCustomer_ReturnsMappedCustomer(string? nickname)
+    private static CreateCustomerValiMapper CreateSut(ICountryService countryService) =>
+        new(
+            countryService,
+            new ValiMapperStrategyResolver<CountryCode, string, ZipCode>([
+                new FranceZipCodeValiMapper(),
+                new KrakozhiaZipCodeValiMapper(),
+            ])
+        );
+
+    [TestCase("Krakozhia", "KR-1234", CountryCode.Krakozhia, null)]
+    [TestCase("France", "75001", CountryCode.France, "Johnny")]
+    public async Task ValidCustomer_ReturnsMappedCustomer(
+        string country,
+        string zipCode,
+        CountryCode expectedCountry,
+        string? nickname
+    )
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -33,7 +48,8 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
-                Country = "Krakozhia",
+                Country = country,
+                ZipCode = zipCode,
             },
         };
         var expected = new CreateCustomer
@@ -46,7 +62,8 @@ public class BasicTests
             {
                 Street = "123 Main St",
                 City = "Anytown",
-                CountryCode = CountryCode.Krakozhia,
+                Country = expectedCountry,
+                ZipCode = new ZipCode(zipCode),
             },
         };
 
@@ -73,6 +90,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = "Krakozhia",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -100,6 +118,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = "Krakozhia",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -127,6 +146,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = "Krakozhia",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -153,6 +173,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = "Krakozhia",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -203,6 +224,7 @@ public class BasicTests
                 Street = invalidStreet!,
                 City = "Anytown",
                 Country = "Krakozhia",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -231,6 +253,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = invalidCity!,
                 Country = "Krakozhia",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -259,6 +282,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = invalidCountry!,
+                ZipCode = "KR-1234",
             },
         };
 
@@ -286,6 +310,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = "Atlantis",
+                ZipCode = "KR-1234",
             },
         };
 
@@ -304,7 +329,7 @@ public class BasicTests
     public async Task UnmappedEnumAddressCountry_ReturnsFailed(string unmappedCountry)
     {
         // Arrange
-        var sut = new CreateCustomerValiMapper(new FakeCountryService(unmappedCountry));
+        var sut = CreateSut(new FakeCountryService(unmappedCountry));
         var dto = new CreateCustomerDto
         {
             FirstName = "John",
@@ -315,6 +340,7 @@ public class BasicTests
                 Street = "123 Main St",
                 City = "Anytown",
                 Country = unmappedCountry,
+                ZipCode = "KR-1234",
             },
         };
 
@@ -328,8 +354,77 @@ public class BasicTests
         ]);
     }
 
+    [TestCase("France", null, "Value cannot be null.")]
+    [TestCase("France", "", "Value cannot be empty.")]
+    [TestCase("France", "KR-1234", "Invalid French zip code.")]
+    [TestCase("Krakozhia", "75001", "Invalid Krakozhia zip code.")]
+    public async Task InvalidAddressZipCodeForCountry_ReturnsCountrySpecificError(
+        string country,
+        string? invalidZipCode,
+        string expectedMessage
+    )
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Anytown",
+                Country = country,
+                ZipCode = invalidZipCode!,
+            },
+        };
+
+        // Act
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.ZipCode", expectedMessage),
+        ]);
+    }
+
     [Test]
-    public async Task MultipleInvalidProperties_AccumulatesAllFailedProperties()
+    public async Task MissingZipCodeStrategyForCountry_ReturnsFailed()
+    {
+        // Arrange
+        var sut = new CreateCustomerValiMapper(
+            new FakeCountryService("France"),
+            new ValiMapperStrategyResolver<CountryCode, string, ZipCode>([
+                new KrakozhiaZipCodeValiMapper(),
+            ])
+        );
+        var dto = new CreateCustomerDto
+        {
+            FirstName = "John",
+            LastName = "Doe",
+            Age = 42,
+            Address = new CustomerAddressDto
+            {
+                Street = "123 Main St",
+                City = "Paris",
+                Country = "France",
+                ZipCode = "75001",
+            },
+        };
+
+        // Act
+        var actual = await sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().BeEquivalentTo([
+            new ValidationError("Address.ZipCode", "No validation strategy registered for 'France'."),
+        ]);
+    }
+
+    [Test]
+    public async Task MultipleInvalidProperties_WhenCountryInvalid_SkipsCountryDependentZipValidation()
     {
         // Arrange
         var dto = new CreateCustomerDto
@@ -342,6 +437,7 @@ public class BasicTests
                 Street = "",
                 City = null!,
                 Country = "Atlantis",
+                ZipCode = "BAD",
             },
         };
 
@@ -357,6 +453,39 @@ public class BasicTests
             new ValidationError("Address.Street", "Value cannot be empty."),
             new ValidationError("Address.City", "Value cannot be null."),
             new ValidationError("Address.Country", "The specified condition was not met.")
+        );
+    }
+
+    [Test]
+    public async Task MultipleInvalidProperties_WhenCountryValid_AccumulatesZipValidationToo()
+    {
+        // Arrange
+        var dto = new CreateCustomerDto
+        {
+            FirstName = "",
+            LastName = null!,
+            Age = -5,
+            Address = new CustomerAddressDto
+            {
+                Street = "",
+                City = null!,
+                Country = "France",
+                ZipCode = "KR-1234",
+            },
+        };
+
+        // Act
+        var actual = await _sut.ValiMap(dto, CancellationToken.None);
+
+        // Assert
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(
+            new ValidationError("FirstName", "Value cannot be empty."),
+            new ValidationError("LastName", "Value cannot be null."),
+            new ValidationError("Age", "Value must be positive."),
+            new ValidationError("Address.Street", "Value cannot be empty."),
+            new ValidationError("Address.City", "Value cannot be null."),
+            new ValidationError("Address.ZipCode", "Invalid French zip code.")
         );
     }
 }

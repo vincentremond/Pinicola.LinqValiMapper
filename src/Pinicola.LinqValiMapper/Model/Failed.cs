@@ -4,6 +4,8 @@ namespace Pinicola.LinqValiMapper.Model;
 
 public record Failed(ImmutableList<ValidationError> Errors)
 {
+    internal object? PartialValue { get; init; }
+
     public Failed(string propertyPath, string errorMessage)
         : this([new ValidationError(propertyPath, errorMessage)])
     {
@@ -13,7 +15,7 @@ public record Failed(ImmutableList<ValidationError> Errors)
     {
         if (string.IsNullOrEmpty(prefix))
         {
-            return this;
+            return this with { PartialValue = null };
         }
 
         return new Failed(
@@ -30,4 +32,10 @@ public record Failed(ImmutableList<ValidationError> Errors)
 
     internal Failed Merge(Failed other) =>
         new(Errors.AddRange(other.Errors));
+
+    public virtual bool Equals(Failed? other) =>
+        other is not null && EqualityComparer<ImmutableList<ValidationError>>.Default.Equals(Errors, other.Errors);
+
+    public override int GetHashCode() =>
+        EqualityComparer<ImmutableList<ValidationError>>.Default.GetHashCode(Errors);
 }

@@ -84,6 +84,14 @@ public static class ObjectValiMapperExtensions
             [CallerArgumentExpression(nameof(value))] string expression = ""
         ) =>
             await value.NotNull(expression).ValiMap(mapper, cancellationToken);
+
+        public async ValueTask<ValiMapResult<TResult>> ValiMap<TDiscriminator, TResult>(
+            IValiMapperStrategyResolver<TDiscriminator, T, TResult> strategyResolver,
+            TDiscriminator discriminator,
+            CancellationToken cancellationToken,
+            [CallerArgumentExpression(nameof(value))] string expression = ""
+        ) =>
+            await value.NotNull(expression).ValiMap(strategyResolver, discriminator, cancellationToken);
     }
 
     extension<TSource>(ValueTask<ValiMapResult<TSource>> sourceTask)
@@ -181,5 +189,20 @@ public static class ObjectValiMapperExtensions
             CancellationToken cancellationToken
         ) =>
             await sourceTask.ValiMap(mapper.ValiMap, cancellationToken);
+
+        public async ValueTask<ValiMapResult<TResult>> ValiMap<TDiscriminator, TResult>(
+            IValiMapperStrategyResolver<TDiscriminator, TSource, TResult> strategyResolver,
+            TDiscriminator discriminator,
+            CancellationToken cancellationToken
+        ) =>
+            await sourceTask switch
+            {
+                Mapped<TSource> mapped => await strategyResolver.ValiMap(discriminator, mapped.Value, cancellationToken) switch
+                {
+                    Mapped<TResult> innerMapped => innerMapped with { PropertyPath = mapped.PropertyPath },
+                    Failed innerFailed => innerFailed.WithPrefix(mapped.PropertyPath),
+                },
+                Failed failed => failed,
+            };
     }
 }
