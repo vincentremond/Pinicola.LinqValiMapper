@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Validate and map untrusted DTOs into valid domain models using C# LINQ query expressions with error accumulation and bottom-up property paths.</Description>
+  </PropertyGroup>
+
 </Project>

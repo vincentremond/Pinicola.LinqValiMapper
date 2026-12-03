@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>ASP.NET Core integration for Pinicola.LinqValiMapper: Minimal API ValidationProblem / TypedResults helpers and MVC ModelStateDictionary extensions.</Description>
+    <PackageTags>$(PackageTags);aspnetcore;minimal-apis;mvc;problem-details</PackageTags>
+  </PropertyGroup>
+
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

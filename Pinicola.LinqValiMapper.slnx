@@ -1,9 +1,12 @@
 <Solution>
   <Folder Name="/0-solution/">
+    <File Path=".github/workflows/release.yml" />
     <File Path=".gitignore" />
     <File Path="AGENTS.md" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+    <File Path="dotnet-tools.json" />
+    <File Path="GitVersion.yml" />
     <File Path="README.md" />
   </Folder>
   <Folder Name="/1-src/">

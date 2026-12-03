@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-and-release:
+    name: Build & Release
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 11 SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+          dotnet-quality: 'preview'
+
+      - name: Restore dotnet tools (gitversion)
+        run: dotnet tool restore
+
+      - name: Determine GitVersion
+        id: version
+        shell: pwsh
+        env:
+          DOTNET_ROLL_FORWARD: LatestMajor
+          DOTNET_ROLL_FORWARD_TO_PRERELEASE: '1'
+        run: |
+          $gv = dotnet dotnet-gitversion | ConvertFrom-Json
+          $semver = $gv.SemVer
+          $informational = $gv.InformationalVersion
+          $tag = "v$semver"
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "semver=$semver" >> $env:GITHUB_OUTPUT
+          "informational=$informational" >> $env:GITHUB_OUTPUT
+          Write-Host "Computed GitVersion: $informational (Tag: $tag)"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build (Release)
+        run: >
+          dotnet build --configuration Release --no-restore
+          -p:Version="${{ steps.version.outputs.semver }}"
+          -p:InformationalVersion="${{ steps.version.outputs.informational }}"
+
+      - name: Test (Release)
+        run: dotnet test --configuration Release --no-build
+
+      - name: Pack NuGet Packages
+        run: >
+          dotnet pack --configuration Release --no-build
+          -p:Version="${{ steps.version.outputs.semver }}"
+          -p:InformationalVersion="${{ steps.version.outputs.informational }}"
+          --output ./artifacts
+
+      - name: NuGet Trusted Publishing Login (OIDC)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER || github.repository_owner }}
+
+      - name: Push Packages to NuGet.org
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: >
+          dotnet nuget push ./artifacts/*.nupkg
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+      - name: Create GitHub Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Release ${{ steps.version.outputs.tag }}
+          body: |
+            Automated release `${{ steps.version.outputs.informational }}` from commit ${{ github.sha }}.
+
+            **Commit message:** ${{ github.event.head_commit.message }}
+          files: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          draft: false
+          prerelease: false
