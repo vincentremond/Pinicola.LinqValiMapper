@@ -148,4 +148,38 @@ public class ValiMapResultLinqExtensionsTests
         bareClassSelectMany.Should().BeValid().Which.Should().Be("Tag");
         bareClassSelectManyResult.Should().BeValid().Which.Should().Be("Tag");
     }
+
+    [Test]
+    public async Task SelectMany_WhenEarlierClauseFailsAndLaterClausesSucceed_DoesNotExecuteSelectProjection()
+    {
+        // Arrange
+        var projectionExecuted = false;
+        var invalidFirst = new[] { Guid.Empty };
+        var validSecond = new[] { Guid.NewGuid() };
+        var validThird = new[] { Guid.NewGuid() };
+
+        // Act
+        var actual = await (
+            from first in invalidFirst.ValiMapEach(id => id.NotEmpty())
+            from second in validSecond.ValiMapEach(id => id.NotEmpty())
+            from third in validThird.ValiMapEach(id => id.NotEmpty())
+            select CreateResult(first, second, third)
+        );
+
+        // Assert
+        projectionExecuted.Should().BeFalse();
+        actual.Should().BeFailed(out var failed);
+        failed.Errors.Should().Equal(new ValidationError("[0]", "Value cannot be empty."));
+
+        object CreateResult(
+            System.Collections.Immutable.ImmutableList<Guid> first,
+            System.Collections.Immutable.ImmutableList<Guid> second,
+            System.Collections.Immutable.ImmutableList<Guid> third
+        )
+        {
+            projectionExecuted = true;
+            ArgumentNullException.ThrowIfNull(first);
+            return new { first, second, third };
+        }
+    }
 }

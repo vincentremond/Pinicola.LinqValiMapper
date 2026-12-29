@@ -163,6 +163,11 @@ public static class ValiMapResultLinqExtensions
         TCollection collectionValue
     )
     {
+        if (!AnonymousTypeCache<TResult>.IsAnonymousType)
+        {
+            return null;
+        }
+
         try
         {
             return resultSelector(partialSource, collectionValue);
@@ -171,5 +176,16 @@ public static class ValiMapResultLinqExtensions
         {
             return null;
         }
+    }
+
+    private static class AnonymousTypeCache<T>
+    {
+        public static readonly bool IsAnonymousType =
+            typeof(T).IsClass
+            && typeof(T).IsSealed
+            && typeof(T).IsGenericType
+            && string.IsNullOrEmpty(typeof(T).Namespace)
+            && typeof(T).Name.Contains("AnonymousType", StringComparison.Ordinal)
+            && Attribute.IsDefined(typeof(T), typeof(CompilerGeneratedAttribute), inherit: false);
     }
 }
