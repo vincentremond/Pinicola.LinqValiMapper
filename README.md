@@ -1,5 +1,9 @@
 # Pinicola.LinqValiMapper
 
+[![Pinicola.LinqValiMapper](https://img.shields.io/nuget/vpre/Pinicola.LinqValiMapper?label=Pinicola.LinqValiMapper&logo=nuget)](https://www.nuget.org/packages/Pinicola.LinqValiMapper)
+[![Pinicola.LinqValiMapper.AspNetCore](https://img.shields.io/nuget/vpre/Pinicola.LinqValiMapper.AspNetCore?label=Pinicola.LinqValiMapper.AspNetCore&logo=nuget)](https://www.nuget.org/packages/Pinicola.LinqValiMapper.AspNetCore)
+[![Pinicola.LinqValiMapper.DependencyInjection](https://img.shields.io/nuget/vpre/Pinicola.LinqValiMapper.DependencyInjection?label=Pinicola.LinqValiMapper.DependencyInjection&logo=nuget)](https://www.nuget.org/packages/Pinicola.LinqValiMapper.DependencyInjection)
+
 `Pinicola.LinqValiMapper` is a lightweight .NET 11 / C# 15 library for **validating and mapping** untrusted inputs (such as API request DTOs) into valid domain models (such as
 immutable records and value objects) using declarative C# LINQ query syntax.
 
