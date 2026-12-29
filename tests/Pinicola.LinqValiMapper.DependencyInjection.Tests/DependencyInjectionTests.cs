@@ -130,4 +130,67 @@ public class DependencyInjectionTests
         nullResult.Should().BeFailed(out var failed);
         failed.Errors.Should().HaveCount(1);
     }
+
+    public readonly record struct Optional<T>(bool HasValue, T? Value)
+    {
+        public static Optional<T> None => new(false, default);
+        public static Optional<T> Some(T value) => new(true, value);
+    }
+
+    public sealed class OptionalValiMapper<TIn, TResult>(
+        IValiMapper<TIn, TResult> innerMapper
+    ) : IValiMapper<TIn?, Optional<TResult>>
+        where TIn : class
+    {
+        public ValueTask<ValiMapResult<Optional<TResult>>> ValiMap(
+            TIn? source,
+            CancellationToken cancellationToken
+        ) =>
+            source is null
+                ? ValiMapResult.Mapped(Optional<TResult>.None)
+                : from mapped in innerMapper.ValiMap(source, cancellationToken)
+                  select Optional<TResult>.Some(mapped);
+    }
+
+    [Test]
+    public async Task AddValiMapperWrapper_RegistersClosedWrappersForRegisteredMappers()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddSingleton<IRegionGate, AllowAllRegionsGate>();
+        services.AddValiMappersFromAssemblyContaining<RegisterMerchantValiMapper>();
+        services.AddValiMapperWrapper(typeof(OptionalValiMapper<,>));
+
+        await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var optionalMapper = scope.ServiceProvider
+            .GetRequiredService<IValiMapper<RegisterMerchantDto?, Optional<RegisterMerchant>>>();
+
+        // Act
+        var nullResult = await optionalMapper.ValiMap(null, CancellationToken.None);
+        var validResult = await optionalMapper.ValiMap(
+            new RegisterMerchantDto { Name = "Acme", Region = "Eu", TaxId = "EU-1" },
+            CancellationToken.None
+        );
+
+        // Assert
+        nullResult.Should().BeValid().Which.Should().Be(Optional<RegisterMerchant>.None);
+        validResult.Should().BeValid().Which.Should().Be(
+            Optional<RegisterMerchant>.Some(new RegisterMerchant("Acme", RegionCode.Eu, new TaxId("EU-1")))
+        );
+    }
+
+    [Test]
+    public void AddValiMapperWrapper_WithNonOpenGenericType_ThrowsArgumentException()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        var act = () => services.AddValiMapperWrapper(typeof(RegisterMerchantValiMapper));
+
+        // Assert
+        act.Should().Throw<ArgumentException>();
+    }
 }

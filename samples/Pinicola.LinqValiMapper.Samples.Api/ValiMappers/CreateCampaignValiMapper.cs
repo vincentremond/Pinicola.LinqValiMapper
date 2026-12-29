@@ -32,6 +32,8 @@ public class CreateCampaignValiMapper(
         from referenceSlug in dto.ReferenceSlug.Trimmed().StartsWith("cmp-").Contains("-").Length(8).Matches(@"^cmp-[a-z0-9]{4}$")
         from description in dto.Description.NullIfWhiteSpace()
         from internalNotes in dto.InternalNotes.NullIfEmpty()
+        from fallbackLabel in dto.FallbackLabel.MayBeNull(l => l.Trimmed().NotEmpty()).DefaultIfNull("Standard")
+        from partnerTagDisplay in dto.PartnerTag.MayBeNull(t => t.Trimmed().NotEmpty()).Match(t => $"Partner:{t}", "Direct")
         from redemptionWindow in dto.RedemptionWindow.MayBeNull(w => w.Trimmed().Parse<TimeSpan>(CultureInfo.InvariantCulture))
         from channel in dto.Channel.IsDefined()
         from currency in dto.Currency.Trimmed().HasLength(3).OneOf(["EUR", "USD"], StringComparer.OrdinalIgnoreCase).WithCode("UNSUPPORTED_CURRENCY")
@@ -60,6 +62,8 @@ public class CreateCampaignValiMapper(
             ReferenceSlug = referenceSlug,
             Description = description,
             InternalNotes = internalNotes,
+            FallbackLabel = fallbackLabel,
+            PartnerTagDisplay = partnerTagDisplay,
             RedemptionWindow = redemptionWindow,
             Channel = channel,
             Currency = currency,

@@ -88,5 +88,65 @@ public static class ValiMapperServiceCollectionExtensions
 
             return services;
         }
+
+        public IServiceCollection AddValiMapperWrapper(
+            Type openGenericWrapperType,
+            ServiceLifetime lifetime = ServiceLifetime.Scoped
+        )
+        {
+            ArgumentNullException.ThrowIfNull(openGenericWrapperType);
+
+            if (!openGenericWrapperType.IsClass
+                || openGenericWrapperType.IsAbstract
+                || !openGenericWrapperType.IsGenericTypeDefinition
+                || openGenericWrapperType.GetGenericArguments().Length != 2)
+            {
+                throw new ArgumentException(
+                    "Wrapper type must be a non-abstract open generic class with two type parameters.",
+                    nameof(openGenericWrapperType)
+                );
+            }
+
+            var registeredMappers = services
+                .Where(d => d.ServiceType.IsGenericType && d.ServiceType.GetGenericTypeDefinition() == typeof(IValiMapper<,>))
+                .Select(d => d.ServiceType)
+                .Distinct()
+                .ToList();
+
+            foreach (var serviceType in registeredMappers)
+            {
+                var typeArguments = serviceType.GetGenericArguments();
+                Type closedWrapperType;
+                try
+                {
+                    closedWrapperType = openGenericWrapperType.MakeGenericType(typeArguments);
+                }
+                catch (ArgumentException)
+                {
+                    continue;
+                }
+
+                var registeredAny = false;
+                foreach (var iface in closedWrapperType.GetInterfaces())
+                {
+                    if (!iface.IsGenericType
+                        || iface.GetGenericTypeDefinition() != typeof(IValiMapper<,>)
+                        || iface == serviceType)
+                    {
+                        continue;
+                    }
+
+                    services.TryAddEnumerable(ServiceDescriptor.Describe(iface, closedWrapperType, lifetime));
+                    registeredAny = true;
+                }
+
+                if (registeredAny)
+                {
+                    services.TryAdd(ServiceDescriptor.Describe(closedWrapperType, closedWrapperType, lifetime));
+                }
+            }
+
+            return services;
+        }
     }
 }

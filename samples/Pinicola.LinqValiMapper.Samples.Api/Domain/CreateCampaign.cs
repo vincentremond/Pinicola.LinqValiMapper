@@ -13,6 +13,8 @@ public record CreateCampaign
     public required string ReferenceSlug { get; init; }
     public required string? Description { get; init; }
     public required string? InternalNotes { get; init; }
+    public string FallbackLabel { get; init; } = "Standard";
+    public string PartnerTagDisplay { get; init; } = "Direct";
     public required TimeSpan? RedemptionWindow { get; init; }
     public required CampaignChannel Channel { get; init; }
     public required string Currency { get; init; }

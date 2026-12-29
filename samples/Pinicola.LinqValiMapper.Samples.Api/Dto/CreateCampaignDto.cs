@@ -17,6 +17,8 @@ public class CreateCampaignDto
     public string ReferenceSlug { get; set; } = null!;
     public string? Description { get; set; }
     public string? InternalNotes { get; set; }
+    public string? FallbackLabel { get; set; }
+    public string? PartnerTag { get; set; }
     public string? RedemptionWindow { get; set; }
     public CampaignChannel Channel { get; set; }
     public string Currency { get; set; } = null!;
